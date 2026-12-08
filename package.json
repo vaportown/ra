@@ -8,7 +8,7 @@
     "type": "git",
     "url": "git+https://github.com/hraness/ra.git"
   },
-  "homepage": "https://hraness.github.io/ra/",
+  "homepage": "https://vapor.town/ra/",
   "bugs": "https://github.com/hraness/ra/issues",
   "keywords": ["visual-linter", "visual-lint", "ui-linter", "css-linter", "layout-linter", "visual-qa", "visual-testing", "ui-testing", "responsive-testing", "layout-testing", "accessibility-testing", "wcag-contrast", "color-contrast", "coding-agents", "claude-code", "cursor", "agent-skills", "playwright", "chromium", "network-mocking", "user-journeys", "cli"],
   "bin": {

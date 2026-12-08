@@ -37,7 +37,7 @@ From the repository root, `node src/cli.ts map` lists each goal, starting fixtur
 
 ## Site
 
-- The website, https://hraness.github.io/ra/, is built from the README, `docs/` and `skills/ra/SKILL.md`, and its copy lives there. `site/` holds the layout, the styles and the site's own few words: the header, the footer and the keys.
+- The canonical documentation site lives at https://vapor.town/ra/ (built in `vapor.town` and mirrored by `site/` from the README, `docs/` and `skills/ra/SKILL.md`). GitHub Pages redirects to https://vapor.town/ra/.
 - `site/pages.ts` places each README section on a page, on the landing page, or nowhere. The build stops on a section it does not place, so a pull request that renames or adds a README heading changes `site/pages.ts` too.
 - The README's first lines are the site's first screen. The line in bold is the tagline, the landing page's heading. The paragraph under the badges is the definition: the landing page's lead and description, and llms.txt's summary. `package.json` uses the same description. `test/site.test.ts` checks all three.
 - Each docs page opens with a sentence that works as its search description. The sitemap lists the canonical HTML pages and `llms.txt` lists their Markdown copies.

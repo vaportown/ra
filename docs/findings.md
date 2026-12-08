@@ -54,6 +54,21 @@ An icon or symbol sits higher or lower than the middle of the line of text besid
 - Left alone: in a flex or grid row whose text wraps onto two or more lines, an icon aligned with the first line, with the top of a tall callout, or with the middle of the whole block.
 - Single-line box centering applies only to compact closed boxes (with a background or both top and bottom borders) that hold one horizontal line of text, not to underlined headings, tables, lists or multi-line cards.
 
+### `uneven-gutter`
+
+A compact framed bar (such as a navigation or footer bar) sits between two painted surfaces with noticeably unequal vertical gutters above and below it—typically because a bottom margin on the section above and top padding or margin on a grid or flex wrapper do not collapse.
+
+- Applies only to compact horizontal framed bars (`28px` to `120px` tall) sandwiched between two visually distinct painted surfaces with gutter-sized gaps (`4px` to `48px`) and no visible text sitting inside either gap.
+- Fires only when the asymmetry is visually clear (at least `4px` and a `1.35×` ratio) **and** either two separate elements add spacing on the larger-gap side across a non-collapsing boundary or the smaller gap matches an established stack rhythm of three or more equal gutters.
+- Left alone: wide section breaks (more than `48px`), bars flush against one edge (`< 4px`), transparent wrappers, and deliberate single-source asymmetric margins without an established stack rhythm.
+
+### `edge-sliver`
+
+A full-bleed surface at the bottom of the page stops `2px` to `32px` short of the document edge, leaving a thin strip of `body` background underneath (commonly caused by stray `body { padding-bottom }` or trailing margin below a full-bleed stage).
+
+- Applies only on full-page looks (not `--in`) when the bottom-most painted surface spans the full viewport width, is at least `80px` tall, has no visible text or controls beneath it, and the trailing sliver comes from padding or margin.
+- Left alone: inset cards with side gutters, full-bleed bands flush to the bottom edge, and pages with footer text or wider breathing room below the surface.
+
 ### `covered`
 
 Something sits over the centre of a control, so a click or tap there would land on that instead. ra hit-tests each control in view while it scrolls through the page.

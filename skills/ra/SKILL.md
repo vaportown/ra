@@ -1,6 +1,6 @@
 ---
 name: ra
-description: Lint rendered web UI in Chromium and replay web or native user journeys. Use as a visual linter for CSS layout, overflow, clipping, vertical alignment, WCAG contrast, responsive views, dark mode, reproducible visual bugs, and checking a user flow before handing off a UI change.
+description: Lint rendered web UI in Chromium and replay web or native user journeys. Use as a visual linter for CSS layout, overflow, clipping, vertical alignment, uneven gutters, full-bleed edge slivers, WCAG contrast, responsive views, dark mode, reproducible visual bugs, and checking a user flow before handing off a UI change.
 ---
 
 # ra

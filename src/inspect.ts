@@ -1324,6 +1324,221 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
     );
   }
 
+  // ---- uneven vertical gutters around a framed bar, and full-bleed edge slivers ----
+
+  const parseRgb = (value: string): [number, number, number, number] | null => {
+    const ctx = (painter ??= doc.createElement("canvas").getContext("2d", { willReadFrequently: true }));
+    if (!ctx) return null;
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = "#000000";
+    ctx.fillStyle = value;
+    ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data;
+    return [d[0]!, d[1]!, d[2]!, d[3]! / 255];
+  };
+  const bodyRgb = parseRgb(cs(body).backgroundColor);
+  const rootRgb = parseRgb(cs(root).backgroundColor);
+  const canvasRgb: [number, number, number] =
+    bodyRgb && bodyRgb[3] > 0.05
+      ? [bodyRgb[0], bodyRgb[1], bodyRgb[2]]
+      : rootRgb && rootRgb[3] > 0.05
+        ? [rootRgb[0], rootRgb[1], rootRgb[2]]
+        : [255, 255, 255];
+  const colorDiffersFromCanvas = (color: string): boolean => {
+    if (alphaOf(color) <= 0.15) return false;
+    const rgb = parseRgb(color);
+    if (!rgb || rgb[3] <= 0.15) return false;
+    return Math.hypot(rgb[0] - canvasRgb[0], rgb[1] - canvasRgb[1], rgb[2] - canvasRgb[2]) >= 12;
+  };
+  const isDistinctBandSurface = (el: Element, style: CSSStyleDeclaration, rect: DOMRect): boolean => {
+    if (/^(?:canvas|video|iframe|img)$/.test(el.localName)) return rect.width >= 80 && rect.height >= 40;
+    if (style.backgroundImage !== "none") return true;
+    if (colorDiffersFromCanvas(style.backgroundColor)) return true;
+    const bt = style.borderTopStyle !== "none" ? parseFloat(style.borderTopWidth) : 0;
+    const bb = style.borderBottomStyle !== "none" ? parseFloat(style.borderBottomWidth) : 0;
+    return bt > 0 && bb > 0 && alphaOf(style.borderTopColor) > 0.08 && alphaOf(style.borderBottomColor) > 0.08;
+  };
+  const lowestCommonAncestor = (a: Element, b: Element): Element | null => {
+    const ancestors = new Set<Element>();
+    for (let n: Element | null = a; n; n = parentOf(n)) ancestors.add(n);
+    for (let n: Element | null = b; n; n = parentOf(n)) {
+      if (ancestors.has(n)) return n;
+    }
+    return null;
+  };
+  const hasDoubleGapSource = (upper: Element, lower: Element): boolean => {
+    const lca = lowestCommonAncestor(upper, lower);
+    if (!lca) return false;
+    let upperParts = 0;
+    for (let n: Element | null = upper; n && n !== lca; n = parentOf(n)) {
+      const s = cs(n);
+      if (parseFloat(s.marginBottom) >= 3) upperParts++;
+      if (n !== upper && parseFloat(s.paddingBottom) >= 3) upperParts++;
+    }
+    let lowerParts = 0;
+    for (let n: Element | null = lower; n && n !== lca; n = parentOf(n)) {
+      const s = cs(n);
+      if (parseFloat(s.marginTop) >= 3) lowerParts++;
+      if (n !== lower && parseFloat(s.paddingTop) >= 3) lowerParts++;
+    }
+    const lcaStyle = cs(lca);
+    const lcaGap = /(?:^|-)flex$|(?:^|-)grid$/.test(lcaStyle.display) ? parseFloat(lcaStyle.rowGap) || 0 : 0;
+    return (upperParts > 0 && lowerParts > 0) || (lcaGap >= 3 && (upperParts > 0 || lowerParts > 0));
+  };
+
+  interface SurfaceBand {
+    el: Element;
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+    w: number;
+    h: number;
+  }
+  const scrollOffsetY = window.scrollY;
+  const minBandWidth = Math.min(vw * 0.45, 300);
+  const rawBandMap = new Map<Element, SurfaceBand>();
+  for (const el of all) {
+    if (el === body || el === root || !visible(el) || forReadersOnly(el) || inPicture(el)) continue;
+    const style = cs(el);
+    if (style.position !== "static" && style.position !== "relative") continue;
+    if (style.display === "inline") continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width < minBandWidth || rect.height < 28) continue;
+    if (!isDistinctBandSurface(el, style, rect)) continue;
+    rawBandMap.set(el, {
+      el,
+      left: rect.left,
+      right: rect.right,
+      top: rect.top + scrollOffsetY,
+      bottom: rect.bottom + scrollOffsetY,
+      w: rect.width,
+      h: rect.height,
+    });
+  }
+  // Keep outermost painted surface bands (descend through transparent layout wrappers like <main> or <footer>).
+  const surfaceBands: SurfaceBand[] = [];
+  for (const band of rawBandMap.values()) {
+    let nested = false;
+    for (let p = parentOf(band.el); p && p !== body && p !== root; p = parentOf(p)) {
+      if (rawBandMap.has(p)) {
+        nested = true;
+        break;
+      }
+    }
+    if (!nested) surfaceBands.push(band);
+  }
+  surfaceBands.sort((a, b) => a.top - b.top);
+
+  const overlapRatioX = (a: SurfaceBand, b: SurfaceBand): number => {
+    const overlap = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    const denom = Math.min(a.w, b.w);
+    return denom > 0 ? overlap / denom : 0;
+  };
+  const hasVisibleTextBetween = (topY: number, bottomY: number, leftX: number, rightX: number): boolean => {
+    for (const run of runs) {
+      for (const r of run.rects) {
+        const rt = r.top + scrollOffsetY;
+        const rb = r.bottom + scrollOffsetY;
+        if (rb > topY + 1 && rt < bottomY - 1 && r.right > leftX + 2 && r.left < rightX - 2) return true;
+      }
+    }
+    return false;
+  };
+
+  // Collect observed gutter sizes across consecutive overlapping bands for rhythm comparison.
+  const bandGaps: number[] = [];
+  for (let i = 0; i < surfaceBands.length; i++) {
+    const a = surfaceBands[i]!;
+    let nearest: SurfaceBand | null = null;
+    for (let j = i + 1; j < surfaceBands.length; j++) {
+      const b = surfaceBands[j]!;
+      if (b.top < a.bottom - 1) continue;
+      if (overlapRatioX(a, b) < 0.5) continue;
+      nearest = b;
+      break;
+    }
+    if (nearest) {
+      const g = nearest.top - a.bottom;
+      if (g >= 4 && g <= 48) bandGaps.push(g);
+    }
+  }
+
+  for (const mid of surfaceBands) {
+    if (!subject(mid.el)) continue;
+    if (mid.h < 28 || mid.h > 120) continue;
+    const midStyle = cs(mid.el);
+    if (!hasClosedFrame(midStyle)) continue;
+
+    let prev: SurfaceBand | null = null;
+    for (const cand of surfaceBands) {
+      if (cand === mid || cand.bottom > mid.top + 1 || cand.h < 40) continue;
+      if (overlapRatioX(cand, mid) < 0.5) continue;
+      if (!prev || cand.bottom > prev.bottom) prev = cand;
+    }
+    let next: SurfaceBand | null = null;
+    for (const cand of surfaceBands) {
+      if (cand === mid || cand.top < mid.bottom - 1 || cand.h < 40) continue;
+      if (overlapRatioX(cand, mid) < 0.5) continue;
+      if (!next || cand.top < next.top) next = cand;
+    }
+    if (!prev || !next) continue;
+
+    const gapAbove = mid.top - prev.bottom;
+    const gapBelow = next.top - mid.bottom;
+    if (gapAbove < 4 || gapBelow < 4 || gapAbove > 48 || gapBelow > 48) continue;
+    const small = Math.min(gapAbove, gapBelow);
+    const big = Math.max(gapAbove, gapBelow);
+    if (big - small < 4 || big / small < 1.35) continue;
+
+    if (hasVisibleTextBetween(prev.bottom, mid.top, mid.left, mid.right)) continue;
+    if (hasVisibleTextBetween(mid.bottom, next.top, mid.left, mid.right)) continue;
+
+    const largerIsTop = gapAbove > gapBelow;
+    const doubled = largerIsTop ? hasDoubleGapSource(prev.el, mid.el) : hasDoubleGapSource(mid.el, next.el);
+    const matchingRhythm = bandGaps.filter((g) => Math.abs(g - small) <= 2).length >= 3 && big >= small * 1.5 && big <= small * 2.5;
+    if (!doubled && !matchingRhythm) continue;
+
+    const detail = doubled
+      ? ` (non-collapsing margin and padding add up on the ${largerIsTop ? "top" : "bottom"} side)`
+      : "";
+    report(
+      "uneven-gutter",
+      `${describe(mid.el)} has uneven vertical gutters: ${px(gapAbove)} below ${tagOf(prev.el)} and ${px(gapBelow)} above ${tagOf(next.el)}${detail}.`,
+      mid.el,
+    );
+  }
+
+  if (!scope) {
+    const docHeight = Math.max(root.scrollHeight, body.scrollHeight, pageScroller.scrollHeight);
+    let bottomBand: SurfaceBand | null = null;
+    for (const band of surfaceBands) {
+      if (!bottomBand || band.bottom > bottomBand.bottom) bottomBand = band;
+    }
+    if (bottomBand && bottomBand.left <= 1 && bottomBand.right >= vw - 1 && bottomBand.h >= 80) {
+      const sliver = docHeight - bottomBand.bottom;
+      if (sliver >= 2 && sliver <= 32 && !hasVisibleTextBetween(bottomBand.bottom, docHeight, 0, vw)) {
+        let trailingSpace = parseFloat(cs(body).paddingBottom) >= 2 || parseFloat(cs(root).paddingBottom) >= 2;
+        if (!trailingSpace) {
+          for (let n: Element | null = bottomBand.el; n && n !== root; n = parentOf(n)) {
+            const s = cs(n);
+            if (parseFloat(s.marginBottom) >= 2 || (n !== bottomBand.el && parseFloat(s.paddingBottom) >= 2)) {
+              trailingSpace = true;
+              break;
+            }
+          }
+        }
+        if (trailingSpace) {
+          report(
+            "edge-sliver",
+            `Full-bleed ${describe(bottomBand.el)} stops ${px(sliver)} short of the bottom of the page, leaving a thin strip of page background below it.`,
+            bottomBand.el,
+          );
+        }
+      }
+    }
+  }
+
   // ---- the page scrolling sideways -------------------------------------------
 
   const pageWidth = Math.max(root.scrollWidth, body.scrollWidth);
