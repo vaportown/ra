@@ -173,7 +173,7 @@ describe("ra check on the fixture site", () => {
 
   test("finds every planted problem", () => {
     const desktop = kinds(looks, "broken", "desktop");
-    for (const kind of ["console", "contrast", "covered", "cut-off", "image", "no-name", "off-center", "outside", "overlap", "request", "spill"]) {
+    for (const kind of ["console", "contrast", "covered", "cut-off", "image", "no-name", "off-center", "outside", "overlap", "request", "spill", "uneven-gutter"]) {
       assert.ok(desktop.includes(kind), `broken at desktop should have ${kind}: ${desktop.join(", ")}`);
     }
     assert.ok(!desktop.includes("page-scroll"), "the 900px box fits a desktop");
@@ -225,8 +225,17 @@ describe("ra check on the fixture site", () => {
       /^off-center: svg sits \d+px above the middle of "No paired devices yet\." in div\.banner-icon\./u,
       /^off-center: svg sits \d+px below the middle of "Copied to clipboard" in div\.toast-row\./u,
       /^off-center: "Changes saved\." sits \d+px above the middle of its box, div\.sunk-alert \(\d+px from the top, \d+px from the bottom\)\./u,
+      // A framed bar whose top gutter doubles across a non-collapsing margin + grid padding boundary.
+      /^uneven-gutter: div\.gutter-bar "Footer bar with 20px above and 10px bel…" has uneven vertical gutters: 20px below div\.gutter-card and 10px above div\.gutter-stage \(non-collapsing margin and padding add up on the top side\)\./u,
     ];
     for (const pattern of expected) assert.ok(said.some((line) => pattern.test(line)), `${pattern}\n${said.join("\n")}`);
+  });
+
+  test("catches a full-bleed bottom stage that leaves a thin sliver of page background below it", () => {
+    const said = messages(looks, "sliver", "desktop");
+    assert.deepEqual(said, [
+      'edge-sliver: Full-bleed section.full-stage "Full-bleed canvas stage" stops 10px short of the bottom of the page, leaving a thin strip of page background below it.',
+    ]);
   });
 
   test("measures a tap target by where a tap reaches it", () => {
@@ -562,7 +571,7 @@ export default defineConfig({ app: { static: "." }, views: ["desktop"], states: 
   test("says how to name a state that does not exist, and exits 2", async () => {
     const ran = await ra(["look", "nowhere"]);
     assert.equal(ran.status, 2);
-    assert.match(ran.err, /There is no state named "nowhere"\. The states are: home, tricky, dialog, inert-dialog, slow-icon, docked, noscript, tricky-without-scripts, tricky-after-a-jump, broken, pinned, pinned-after-steps, locked-after-steps, menu, refused, untitled, strict, plain, mislabeled, outage, faulty, leave, detours\./u);
+    assert.match(ran.err, /There is no state named "nowhere"\. The states are: home, tricky, dialog, inert-dialog, slow-icon, docked, noscript, tricky-without-scripts, tricky-after-a-jump, broken, sliver, pinned, pinned-after-steps, locked-after-steps, menu, refused, untitled, strict, plain, mislabeled, outage, faulty, leave, detours\./u);
   });
 });
 

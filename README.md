@@ -29,14 +29,14 @@ That first look needs no config. It prints the findings, an outline of the page,
 
 ## What it finds
 
-ra catches rendered CSS layout bugs—clipped text, overflow, overlap, misaligned icons, covered buttons and sideways scrolling—plus low WCAG contrast and missing accessible names. Each finding names the DOM element and gives the exact pixel or contrast measurement when it can.
+ra catches rendered CSS layout bugs—clipped text, overflow, overlap, misaligned icons, uneven gutters, full-bleed edge slivers, covered buttons and sideways scrolling—plus low WCAG contrast and missing accessible names. Each finding names the DOM element and gives the exact pixel or contrast measurement when it can.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/media/ra-look-dark.png">
   <img src=".github/media/ra-look.png" width="830" alt="A phone screenshot of ra's broken fixture page with seven numbered problems, beside the sentences ra printed for them: the page scrolls sideways by 531px, a button's label is cut off by 84px, a long word runs 119px past its box, two lines are drawn over each other, a Pay now button is covered by another element, two tap targets are 18 by 18 pixels, and grey text has 1.9:1 contrast.">
 </picture>
 
-That is `ra look broken --at phone` on [a fixture page](test/fixtures/site/broken.html) of planted problems. It printed 37 findings, and the picture shows seven. There are 19 kinds:
+That is `ra look broken --at phone` on [a fixture page](test/fixtures/site/broken.html) of planted problems. It printed 37 findings, and the picture shows seven. There are 21 kinds:
 
 - **Layout:**
   - [`page-scroll`](docs/findings.md#page-scroll): the page scrolls sideways.
@@ -44,6 +44,8 @@ That is `ra look broken --at phone` on [a fixture page](test/fixtures/site/broke
   - [`spill`](docs/findings.md#spill): text runs out of its box.
   - [`overlap`](docs/findings.md#overlap): two pieces of text are painted over each other.
   - [`off-center`](docs/findings.md#off-center): an icon sits high or low beside its text, or a single-line box holds its text off the vertical middle.
+  - [`uneven-gutter`](docs/findings.md#uneven-gutter): a framed bar sits between two painted surfaces with unequal vertical gutters (such as a doubled margin plus grid padding).
+  - [`edge-sliver`](docs/findings.md#edge-sliver): a full-bleed bottom surface stops a few pixels short of the page edge, exposing a thin strip of `body` background.
   - [`covered`](docs/findings.md#covered): something sits on top of a control, so a click would land on that instead.
 - **Reading and reaching:**
   - [`contrast`](docs/findings.md#contrast): text has too little contrast with what is painted behind it.
@@ -90,7 +92,7 @@ The look reads the rendered page five ways, and no AI model takes part in any of
 
 | Reading | How ra takes it | What it finds |
 | --- | --- | --- |
-| Boxes | The layout engine's own rectangles for each element and each line of text, set against the screen, the boxes that clip them, each other, and each image's own size. | `page-scroll`, `cut-off`, `spill`, `overlap`, `off-center`, `small-target`, `image`, `blank` |
+| Boxes | The layout engine's own rectangles for each element and each line of text, set against the screen, the boxes that clip them, each other, and each image's own size. | `page-scroll`, `cut-off`, `spill`, `overlap`, `off-center`, `uneven-gutter`, `edge-sliver`, `small-target`, `image`, `blank` |
 | What is on top | The element the browser reports on top at the centre of each control, tested as ra scrolls down the page in half-screen steps, up to 40 screens. | `covered` |
 | Two pictures | The page as it is, and the page with every glyph made transparent, which shows the true background under each line of text, whatever painted it: a gradient, a photo, an overlay, or a blend. | `contrast` |
 | Roles, names, and the document | Each control's role and accessible name, which ra also prints as the outline, and the page's title, viewport, and response status. | `no-name`, `document`, `error-overlay` |
@@ -496,7 +498,7 @@ To report a false alarm or a problem ra missed, [open an issue](https://github.c
 - [The skill](skills/ra/SKILL.md): how a coding agent runs the visual linter on a rendered screen, reads findings and replays a user journey.
 - [From Direct to ra](docs/from-direct.md): ra replaces [Direct](https://github.com/hraness/direct), an earlier Hraness framework that also gave each state of an app its own URL in a fixture world. This page says what ra kept, what it dropped, and why.
 
-Everything here is also on [the website](https://hraness.github.io/ra/), with each page in Markdown and an [llms.txt](https://hraness.github.io/ra/llms.txt) for agents.
+Everything here is also on [vapor.town/ra](https://vapor.town/ra/), with each page in Markdown and an [llms.txt](https://vapor.town/ra/llms.txt) for agents.
 
 ## Licence
 
