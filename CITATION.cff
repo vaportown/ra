@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you cite ra's deterministic Chromium visual linting, two-picture painted WCAG contrast measurement, or user-journey verification methodology, please use this metadata."
+title: "ra: Deterministic Visual Linting and User-Journey Verification for Coding Agents"
+type: software
+version: "0.6.0"
+authors:
+  - name: "Vapor"
+    website: "https://vapor.town"
+repository-code: "https://github.com/vaportown/ra"
+url: "https://vapor.town/ra"
+license: "MIT"
+date-released: "2026-12-08"
+keywords:
+  - visual-linting
+  - ui-verification
+  - wcag-contrast
+  - playwright
+  - coding-agents
+  - user-journeys
