@@ -173,7 +173,7 @@ describe("ra check on the fixture site", () => {
 
   test("finds every planted problem", () => {
     const desktop = kinds(looks, "broken", "desktop");
-    for (const kind of ["console", "contrast", "covered", "cut-off", "image", "no-name", "off-center", "outside", "overlap", "request", "spill", "uneven-gutter"]) {
+    for (const kind of ["console", "contrast", "covered", "cut-off", "detached-heading", "image", "no-name", "off-center", "outside", "overlap", "request", "spill", "uneven-gutter"]) {
       assert.ok(desktop.includes(kind), `broken at desktop should have ${kind}: ${desktop.join(", ")}`);
     }
     assert.ok(!desktop.includes("page-scroll"), "the 900px box fits a desktop");
@@ -227,6 +227,8 @@ describe("ra check on the fixture site", () => {
       /^off-center: "Changes saved\." sits \d+px above the middle of its box, div\.sunk-alert \(\d+px from the top, \d+px from the bottom\)\./u,
       // A framed bar whose top gutter doubles across a non-collapsing margin + grid padding boundary.
       /^uneven-gutter: div\.gutter-bar "Footer bar with 20px above and 10px bel…" has uneven vertical gutters: 20px below div\.gutter-card and 10px above div\.gutter-stage \(non-collapsing margin and padding add up on the top side\)\./u,
+      // A two-column section heading pushed down by align-items: end beside a taller lead paragraph.
+      /^detached-heading: h2 "One body of work for you and your agents" is pushed \d+px below the top of p beside it by align-items: end \(leaving a \d+px gap under "The Field"\)\./u,
     ];
     for (const pattern of expected) assert.ok(said.some((line) => pattern.test(line)), `${pattern}\n${said.join("\n")}`);
   });
@@ -236,6 +238,27 @@ describe("ra check on the fixture site", () => {
     assert.deepEqual(said, [
       'edge-sliver: Full-bleed section.full-stage "Full-bleed canvas stage" stops 10px short of the bottom of the page, leaving a thin strip of page background below it.',
     ]);
+  });
+
+  test("catches sticky header top-gap peek and misaligned chrome bands", () => {
+    const said = messages(looks, "chrome", "desktop");
+    assert.ok(
+      said.some((line) => /^sticky-gap: Sticky header\.bar .* sits 10px below the top of the screen while scrolled content \(.+\) shows through the gap above it\.$/u.test(line)),
+      said.join("\n"),
+    );
+    assert.ok(
+      said.some((line) => /^band-alignment: footer\.narrow-footer .* does not line up with the other page bands: it is inset 160px from the sides, while .* are inset 10px\.$/u.test(line)),
+      said.join("\n"),
+    );
+  });
+
+  test("catches a page footer stranded high above the bottom of the screen", () => {
+    const said = messages(looks, "short-footer", "desktop");
+    assert.equal(said.length, 1, said.join("\n"));
+    assert.match(
+      said[0]!,
+      /^floating-footer: footer "Stranded footer above blank page canvas" ends \d+px above the bottom of the screen, leaving empty page background beneath it\.$/u,
+    );
   });
 
   test("measures a tap target by where a tap reaches it", () => {
@@ -571,7 +594,7 @@ export default defineConfig({ app: { static: "." }, views: ["desktop"], states: 
   test("says how to name a state that does not exist, and exits 2", async () => {
     const ran = await ra(["look", "nowhere"]);
     assert.equal(ran.status, 2);
-    assert.match(ran.err, /There is no state named "nowhere"\. The states are: home, tricky, dialog, inert-dialog, slow-icon, docked, noscript, tricky-without-scripts, tricky-after-a-jump, broken, sliver, pinned, pinned-after-steps, locked-after-steps, menu, refused, untitled, strict, plain, mislabeled, outage, faulty, leave, detours\./u);
+    assert.match(ran.err, /There is no state named "nowhere"\. The states are: home, tricky, dialog, inert-dialog, slow-icon, docked, noscript, tricky-without-scripts, tricky-after-a-jump, broken, sliver, chrome, short-footer, pinned, pinned-after-steps, locked-after-steps, menu, refused, untitled, strict, plain, mislabeled, outage, faulty, leave, detours\./u);
   });
 });
 

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fixture — Chrome alignment and sticky top gap</title>
+    <link rel="stylesheet" href="/site.css" />
+    <style>
+      body { background: #c4c4c1; padding: 10px 0; }
+      .bar {
+        position: sticky;
+        top: 10px;
+        z-index: 10;
+        margin: 0 10px 10px;
+        padding: 14px 24px;
+        border-radius: 12px;
+        background: #121212;
+        color: #f2f2f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .bar a { color: #f2f2f0; }
+      main { max-width: none; padding: 0; }
+      .panel {
+        margin: 0 10px 10px;
+        padding: 40px 28px;
+        min-height: 760px;
+        border-radius: 12px;
+        background: #232323;
+        color: #f2f2f0;
+      }
+      .panel.light { background: #ededeb; color: #141414; }
+      .narrow-footer {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 18px 24px;
+        border-radius: 12px;
+        background: #121212;
+        color: #f2f2f0;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <strong>Fixture</strong>
+      <nav aria-label="Primary"><a href="/">Home</a></nav>
+    </header>
+    <main>
+      <section class="panel"><h1>Floating sticky bar with unmasked top gap</h1><p>Scroll down and this dark panel peeks above the sticky header.</p></section>
+      <section class="panel light"><h2>Second framed panel</h2><p>Both panels and the header share a 10px gutter rail, while the footer below is inset 160px.</p></section>
+    </main>
+    <footer class="narrow-footer">Narrow footer bar misaligned with the 10px panel rail</footer>
+  </body>
+</html>

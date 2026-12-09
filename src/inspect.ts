@@ -431,7 +431,49 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
   };
   /** What sits over the centre of each control, for controls that are not on top there. */
   const coveredBy = new Map<Element, Element>();
+  const stickyGapBy = new Map<Element, { gap: number; peeking: Element }>();
   const tested = new Set<Element>();
+  const testStickyGap = () => {
+    if (options.scope) return;
+    for (const bar of Array.from(doc.querySelectorAll('header, [role="banner"], nav'))) {
+      if (stickyGapBy.has(bar) || !usable(bar)) continue;
+      const bs = cs(bar);
+      if (bs.position !== "sticky" && bs.position !== "fixed") continue;
+      const rect = bar.getBoundingClientRect();
+      if (rect.width < vw * 0.5 || rect.height < 28 || rect.height > 140) continue;
+      if (rect.top < 3 || rect.top > 48) continue;
+      const probeY = Math.max(1, Math.min(rect.top - 1, rect.top / 2));
+      const left = Math.max(8, rect.left + 16);
+      const right = Math.min(vw - 8, rect.right - 16);
+      if (right <= left) continue;
+      for (let i = 0; i < 7; i++) {
+        const x = left + ((right - left) * i) / 6;
+        const hit = topAt(x, probeY);
+        if (!hit || hit === root || hit === body || within(bar, hit) || within(hit, bar)) continue;
+        let hitPinned = false;
+        for (let node: Element | null = hit; node && node !== body && node !== root; node = parentOf(node)) {
+          const pos = cs(node).position;
+          if (pos === "fixed" || pos === "sticky") {
+            hitPinned = true;
+            break;
+          }
+        }
+        if (hitPinned) continue;
+        const hr = hit.getBoundingClientRect();
+        // Only scrolled-past page flow content peeking through the gap above the bar.
+        if (hr.top >= rect.top - 1) continue;
+        const hs = cs(hit);
+        const paints =
+          /^(?:img|svg|canvas|video|iframe|button|a|input|select|textarea)$/.test(hit.localName) ||
+          hs.backgroundImage !== "none" ||
+          (hs.backgroundColor !== "transparent" && hs.backgroundColor !== "rgba(0, 0, 0, 0)") ||
+          squash(hit.textContent).length > 0;
+        if (!paints) continue;
+        stickyGapBy.set(bar, { gap: rect.top, peeking: hit });
+        break;
+      }
+    }
+  };
   // A look that is not scrolled tests each control where it is; one that a scroller could move clear of its
   // cover is not covered, as it would not be in a look that scrolls.
   const testControls = (from: number, to: number, still = false) => {
@@ -484,6 +526,7 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
       scrollTo(at);
       await frame();
       testControls(at === 0 ? 0 : vh * 0.25, at >= end ? vh : vh * 0.75);
+      if (at > 40) testStickyGap();
       if (at >= end || top >= reach) break;
     }
     if (at < end) notes.push(`The page is ${px(scroller.scrollHeight)} tall; ra scrolled through its first 40 screens, so no control below them was tested for being covered.`);
@@ -1537,6 +1580,153 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
         }
       }
     }
+
+    // ---- chrome / section horizontal rail alignment ----------------------------
+    const isChromeBand = (el: Element, h: number): boolean =>
+      h <= 160 &&
+      (el.matches('header, footer, [role="banner"], [role="contentinfo"]') ||
+        el.closest('header, footer, [role="banner"], [role="contentinfo"]') !== null ||
+        (h <= 120 && hasClosedFrame(cs(el))));
+    const railBands: Array<SurfaceBand & { chrome: boolean; inset: number }> = [];
+    const railSeen = new Set<Element>();
+    const addRailBand = (band: SurfaceBand) => {
+      if (railSeen.has(band.el)) return;
+      if (band.w < vw * 0.6) return;
+      const leftInset = Math.max(0, band.left);
+      const rightInset = Math.max(0, vw - band.right);
+      if (Math.abs(leftInset - rightInset) > 4) return;
+      railSeen.add(band.el);
+      railBands.push({ ...band, chrome: isChromeBand(band.el, band.h), inset: (leftInset + rightInset) / 2 });
+    };
+    for (const band of surfaceBands) addRailBand(band);
+    for (const el of Array.from(doc.querySelectorAll('header, [role="banner"]'))) {
+      if (!visible(el) || forReadersOnly(el) || inPicture(el)) continue;
+      const style = cs(el);
+      if (style.position !== "sticky" && style.position !== "fixed") continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width < vw * 0.6 || rect.height < 28 || rect.height > 160) continue;
+      if (!isDistinctBandSurface(el, style, rect)) continue;
+      addRailBand({
+        el,
+        left: rect.left,
+        right: rect.right,
+        top: rect.top + scrollOffsetY,
+        bottom: rect.bottom + scrollOffsetY,
+        w: rect.width,
+        h: rect.height,
+      });
+    }
+    if (railBands.length >= 3) {
+      // Find the dominant framed-gutter rail (4px..48px) established by at least 2 bands.
+      const groups: Array<{ inset: number; bands: typeof railBands }> = [];
+      for (const band of railBands) {
+        if (band.inset < 4 || band.inset > 48) continue;
+        const match = groups.find((g) => Math.abs(g.inset - band.inset) <= 2);
+        if (match) match.bands.push(band);
+        else groups.push({ inset: band.inset, bands: [band] });
+      }
+      groups.sort((a, b) => b.bands.length - a.bands.length);
+      const dominant = groups[0];
+      if (dominant && dominant.bands.length >= 2) {
+        const refInset = dominant.bands.reduce((sum, b) => sum + b.inset, 0) / dominant.bands.length;
+        for (const band of railBands) {
+          if (!band.chrome || !subject(band.el)) continue;
+          if (Math.abs(band.inset - refInset) < 6) continue;
+          // If another chrome bar matches this inset (e.g. full-bleed header + footer framing inset panels), it is deliberate.
+          const otherChromeMatches = railBands.some(
+            (other) => other !== band && other.chrome && Math.abs(other.inset - band.inset) <= 2,
+          );
+          if (otherChromeMatches) continue;
+          const refLabels = Array.from(new Set(dominant.bands.map((b) => tagOf(b.el)))).slice(0, 2).join(" and ");
+          report(
+            "band-alignment",
+            `${describe(band.el)} does not line up with the other page bands: it is inset ${px(band.inset)} from the sides, while ${refLabels} are inset ${px(refInset)}.`,
+            band.el,
+          );
+        }
+      }
+    }
+
+    // ---- floating page footer on short pages -----------------------------------
+    if (docHeight <= vh + 2 && runs.length > 0) {
+      let pageFooter: { el: Element; bottom: number } | null = null;
+      for (const el of Array.from(doc.querySelectorAll('footer, [role="contentinfo"]'))) {
+        if (!subject(el) || !visible(el) || forReadersOnly(el) || inPicture(el)) continue;
+        if (el.closest('article, section, aside, main, dialog, [role="dialog"]')) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width < vw * 0.5 || rect.height < 24) continue;
+        const bottom = rect.bottom + scrollOffsetY;
+        if (!pageFooter || bottom > pageFooter.bottom) pageFooter = { el, bottom };
+      }
+      if (pageFooter) {
+        const voidBelow = vh - pageFooter.bottom;
+        const minVoid = Math.max(140, vh * 0.18);
+        if (voidBelow >= minVoid && !hasVisibleTextBetween(pageFooter.bottom, vh, 0, vw)) {
+          const hasContentAbove = runs.some((run) => run.rects.some((r) => r.bottom + scrollOffsetY < pageFooter!.bottom - 20));
+          if (hasContentAbove) {
+            report(
+              "floating-footer",
+              `${describe(pageFooter.el)} ends ${px(voidBelow)} above the bottom of the screen, leaving empty page background beneath it.`,
+              pageFooter.el,
+            );
+          }
+        }
+      }
+    }
+  }
+
+  // ---- headings pushed far below companion text by bottom alignment ----------
+  for (const heading of Array.from(doc.querySelectorAll("h1, h2, h3, h4, h5, h6"))) {
+    if (!subject(heading) || !visible(heading) || forReadersOnly(heading) || inPicture(heading)) continue;
+    const parent = parentOf(heading);
+    if (!parent || parent === body || parent === root) continue;
+    const ps = cs(parent);
+    if (!/(?:^|-)flex$|(?:^|-)grid$/.test(ps.display)) continue;
+    if (/(?:^|-)flex$/.test(ps.display) && ps.flexDirection.startsWith("column")) continue;
+    const hs = cs(heading);
+    const align = hs.alignSelf === "auto" ? ps.alignItems : hs.alignSelf;
+    if (!/^(?:end|flex-end|self-end|last baseline)$/.test(align)) continue;
+    const hr = heading.getBoundingClientRect();
+    if (hr.width <= 0 || hr.height <= 0) continue;
+    for (const sib of Array.from(parent.children)) {
+      if (sib === heading || !visible(sib) || forReadersOnly(sib) || inPicture(sib)) continue;
+      const sr = sib.getBoundingClientRect();
+      if (sr.width <= 0 || sr.height <= 0) continue;
+      // Side-by-side in the same row band, not stacked.
+      if (Math.min(hr.right, sr.right) - Math.max(hr.left, sr.left) >= 8) continue;
+      if (sr.bottom < hr.top - 4 || sr.top > hr.bottom + 4) continue;
+      const drop = hr.top - sr.top;
+      if (drop < 48) continue;
+      // Only fire when the taller sibling actually starts with text near its top (not an image/illustration).
+      const hasTopText = runs.some((run) => within(sib, run.el) && run.rects.some((r) => r.top - sr.top <= 28));
+      if (!hasTopText) continue;
+      let eyebrowNote = "";
+      const prev = parent.previousElementSibling;
+      if (prev && visible(prev) && !forReadersOnly(prev)) {
+        const pr = prev.getBoundingClientRect();
+        const prevText = squash(prev.textContent);
+        if (prevText.length > 0 && pr.height >= 8 && pr.height <= 42) {
+          const gap = hr.top - pr.bottom;
+          if (gap >= 56) eyebrowNote = ` (leaving a ${px(gap)} gap under "${cut(prevText, 30)}")`;
+        }
+      }
+      report(
+        "detached-heading",
+        `${describe(heading)} is pushed ${px(drop)} below the top of ${tagOf(sib)} beside it by ${hs.alignSelf === "auto" ? `align-items: ${align}` : `align-self: ${align}`}${eyebrowNote}.`,
+        heading,
+      );
+      break;
+    }
+  }
+
+  // ---- sticky top bars exposing scrolled content above them ------------------
+  for (const [bar, hit] of stickyGapBy) {
+    if (!subject(bar) || !bar.isConnected || !hit.peeking.isConnected) continue;
+    report(
+      "sticky-gap",
+      `Sticky ${describe(bar)} sits ${px(hit.gap)} below the top of the screen while scrolled content (${describe(hit.peeking)}) shows through the gap above it.`,
+      bar,
+    );
   }
 
   // ---- the page scrolling sideways -------------------------------------------

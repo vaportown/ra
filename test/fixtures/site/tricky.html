@@ -102,6 +102,13 @@
       .ok-band { padding: 20px; border-radius: 10px; background: var(--wash); border: 1px solid var(--line); }
       .ok-bar { padding: 14px 18px; border-radius: 10px; background: #14161a; color: #f3f4f7; font-size: 13px; margin: 12px 0; }
       .wide-sep-bar { padding: 14px 18px; border-radius: 10px; background: #14161a; color: #f3f4f7; font-size: 13px; margin: 56px 0 12px; }
+      /* Top-aligned heading+lead grid, and bottom-aligned title beside an illustration (no text near top): both are fine. */
+      .ok-head { display: grid; grid-template-columns: 7fr 5fr; gap: 24px; align-items: start; margin: 12px 0 20px; }
+      .ok-head h3 { margin: 0; font-size: 22px; line-height: 1.2; }
+      .ok-head p { margin: 0; font-size: 14px; line-height: 1.65; color: var(--soft); }
+      .ok-art-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 180px); gap: 16px; align-items: end; margin: 12px 0 20px; }
+      .ok-art-head h3 { margin: 0; font-size: 22px; line-height: 1.2; }
+      .ok-art-head img { display: block; width: 100%; height: auto; }
     </style>
   </head>
   <body>
@@ -275,6 +282,16 @@
       <div class="ok-band">Lower card, followed by a wide 56px section break.</div>
       <div class="wide-sep-bar">Deliberate wide 56px break above and 12px gutter below</div>
       <div class="ok-band">Section directly below the wide-break bar.</div>
+
+      <h2>Section headers that align cleanly</h2>
+      <div class="ok-head">
+        <h3>Top-aligned heading beside a tall paragraph</h3>
+        <p>When a two-column header uses align-items: start, a longer lead paragraph grows downward without pulling the heading away from its eyebrow or top baseline.</p>
+      </div>
+      <div class="ok-art-head">
+        <h3>Bottom-aligned title beside an illustration</h3>
+        <img src="/ok.png" alt="A soft gradient illustration" width="240" height="160" />
+      </div>
     </main>
     <nav class="recent" aria-label="Recent pages">
       <a href="/">The home page, which has nothing wrong with it</a>
