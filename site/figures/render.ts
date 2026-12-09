@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 // Renders the README's flow diagram (site/figures/flow.html, light and dark at 2x) and the OpenGraph share card
 // (site/figures/social.html, 1280x640 at 2x), with ra's own browser launch. Run it after changing a figure:
 // `bun run figures`, in the machine's browser lane if it has one.

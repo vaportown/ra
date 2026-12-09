@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 // Code blocks for the site: a labelled well with a few token colours, and no library. Each function takes a block's
 // plain text and returns HTML.
 

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * What ra prints. Everything here is written to be read by an agent in a
  * terminal: plain text, findings first, no decoration that costs tokens.

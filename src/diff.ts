@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * What changed between two looks at the same state, said in words: which
  * elements moved or resized, which outline lines came and went, which

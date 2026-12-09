@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * ra as a library. Most projects only need `defineConfig`; the rest is for
  * scripts that drive a browser themselves and want ra's launch policy, closed

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * The website, built from the README, docs/ and the skill into a temporary folder, then read the way a visitor's browser
  * and an agent would read it. The build itself stops on a README section that site/pages.ts does not place.

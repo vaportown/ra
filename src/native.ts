@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 import { createHash } from "node:crypto";
 
 /** The public export of a named scene captured by the app's native renderer. */

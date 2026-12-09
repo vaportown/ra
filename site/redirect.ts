@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 // Converts a built site/dist directory into canonical redirect stubs for GitHub Pages,
 // so any visit to *.github.io/ra/... lands on the canonical https://vapor.town/ra/... URL
 // without duplicating pages in search engines.

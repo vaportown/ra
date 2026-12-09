@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 import { defineConfig } from "../../../src/index.ts";
 
 export default defineConfig({

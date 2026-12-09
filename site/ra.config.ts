@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 // ra looks at its own site. Build it with `bun run site`, then run `node ../src/cli.ts check` in this folder.
 import { defineConfig } from "../src/index.ts";
 import { groups } from "./pages.ts";

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * Just enough PNG to read Chromium's screenshots and write a marked-up copy,
  * so ra can measure pixels without an image dependency.

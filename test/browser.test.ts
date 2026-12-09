@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * ra run for real against the fixture site: a real browser, the real CLI.
  * Needs Chromium for the installed playwright-core:

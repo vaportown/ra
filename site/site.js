@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 // The copy keys, and the current heading in a docs page's contents. Every page works without this file.
 
 for (const key of document.querySelectorAll("[data-copy], [data-copy-page]")) key.hidden = false;
