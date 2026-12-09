@@ -69,6 +69,34 @@ A full-bleed surface at the bottom of the page stops `2px` to `32px` short of th
 - Applies only on full-page looks (not `--in`) when the bottom-most painted surface spans the full viewport width, is at least `80px` tall, has no visible text or controls beneath it, and the trailing sliver comes from padding or margin.
 - Left alone: inset cards with side gutters, full-bleed bands flush to the bottom edge, and pages with footer text or wider breathing room below the surface.
 
+### `band-alignment`
+
+A header, footer, or compact framed chrome bar breaks the horizontal gutter rail established by the other framed page bands (for example, panels and header inset `10px` from the sides while the footer is capped at a narrower `max-width` or stretches full-bleed without the side gutter).
+
+- Applies only on full-page looks when at least two centered page bands establish a consistent side gutter (`4px` to `48px`) and a chrome bar's side inset differs by at least `6px`.
+- Left alone: full-bleed sites (`0px` inset), centered narrow articles framed by a matching full-bleed header and footer, and pairs of chrome bars that share the same inset.
+
+### `floating-footer`
+
+On a short page that fits within one screen, the page `<footer>` (`contentinfo`) ends far above the bottom of the viewport, leaving a large expanse of empty page canvas beneath it.
+
+- Applies only on full-page looks when the document does not scroll, content sits above the footer, nothing visible appears below it, and the empty space below is at least `140px` and `18%` of the viewport height.
+- Left alone: scrolling pages, footers nested inside `<article>`, `<section>`, `<main>` or dialogs, and footers near the bottom edge.
+
+### `detached-heading`
+
+A heading inside a horizontal flex or grid header row is pushed far below the top of companion text beside it by bottom alignment (`align-items: end` / `flex-end` or `align-self: end`), leaving an awkward empty hole above the heading and tearing it away from any eyebrow label directly above.
+
+- Fires only when bottom alignment drops the heading at least `48px` below a side-by-side sibling whose own text starts near its top edge.
+- Left alone: top-, center-, or baseline-aligned headers, stacked columns, and bottom-aligned titles beside images or illustrations without top text.
+
+### `sticky-gap`
+
+A sticky or fixed top header or navigation bar sits `3px` to `48px` below the top edge of the viewport without an opaque top shield, so scrolled page content slices through and peeks above the bar.
+
+- Measured during `ra`'s scroll pass by hit-testing the gap between `y = 0` and the top of the sticky bar once the page has scrolled.
+- Left alone: top bars flush at `top: 0`, floating top bars wrapped in or masked by an opaque top rail, non-scrolling pages, and narrow floating pills.
+
 ### `covered`
 
 Something sits over the centre of a control, so a click or tap there would land on that instead. ra hit-tests each control in view while it scrolls through the page.

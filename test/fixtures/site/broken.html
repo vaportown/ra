@@ -89,6 +89,11 @@
       .gutter-pad { padding: 10px 0; }
       .gutter-bar { padding: 14px 18px; border-radius: 10px; background: #14161a; color: #f3f4f7; font-size: 13px; }
       .gutter-stage { padding: 24px 18px; border-radius: 10px; background: #1b2842; color: #eef2ff; }
+      /* A two-column section header where align-items: end pushes the heading far below its eyebrow and lead paragraph. */
+      .eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); margin: 24px 0 8px; }
+      .detached-head { display: grid; grid-template-columns: 7fr 5fr; gap: 24px; align-items: end; }
+      .detached-head h2 { margin: 0; font-size: 26px; line-height: 1.15; }
+      .detached-head p { margin: 0; font-size: 14px; line-height: 1.65; color: var(--soft); }
     </style>
   </head>
   <body>
@@ -193,6 +198,13 @@
         <div class="gutter-wrap">
           <div class="gutter-pad"><div class="gutter-bar">Footer bar with 20px above and 10px below</div></div>
           <div class="gutter-stage">Full surface stage below the bar</div>
+        </div>
+      </section>
+      <section id="detached-heading">
+        <div class="eyebrow">The Field</div>
+        <div class="detached-head">
+          <h2>One body of work for you and your agents</h2>
+          <p>When a two-column header aligns its items to the bottom, a long lead paragraph stretches the row and drops the heading far below its own eyebrow, leaving a large empty gap on the left side while the copy starts at the top on the right.</p>
         </div>
       </section>
     </main>

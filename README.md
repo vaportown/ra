@@ -18,7 +18,7 @@ ra is an open-source visual linter for web UI: it measures rendered layout and p
 Lint a live page of your running web app in Chromium with one command and zero configuration. You’ll need Node 22.18 or later on macOS or Linux and a Playwright Chromium install.
 
 ```sh
-npm install -D https://github.com/hraness/ra/releases/download/v0.6.0/hraness-ra-0.6.0.tgz playwright-core
+npm install -D https://github.com/hraness/ra/releases/download/v0.7.0/hraness-ra-0.7.0.tgz playwright-core
 npx playwright-core install chromium
 npx ra look http://127.0.0.1:3000/ --at phone
 ```
@@ -36,7 +36,7 @@ ra catches rendered CSS layout bugs—clipped text, overflow, overlap, misaligne
   <img src=".github/media/ra-look.png" width="830" alt="A phone screenshot of ra's broken fixture page with seven numbered problems, beside the sentences ra printed for them: the page scrolls sideways by 531px, a button's label is cut off by 84px, a long word runs 119px past its box, two lines are drawn over each other, a Pay now button is covered by another element, two tap targets are 18 by 18 pixels, and grey text has 1.9:1 contrast.">
 </picture>
 
-That is `ra look broken --at phone` on [a fixture page](test/fixtures/site/broken.html) of planted problems. It printed 37 findings, and the picture shows seven. There are 21 kinds:
+That is `ra look broken --at phone` on [a fixture page](test/fixtures/site/broken.html) of planted problems. It printed 37 findings, and the picture shows seven. There are 25 kinds:
 
 - **Layout:**
   - [`page-scroll`](docs/findings.md#page-scroll): the page scrolls sideways.
@@ -46,6 +46,10 @@ That is `ra look broken --at phone` on [a fixture page](test/fixtures/site/broke
   - [`off-center`](docs/findings.md#off-center): an icon sits high or low beside its text, or a single-line box holds its text off the vertical middle.
   - [`uneven-gutter`](docs/findings.md#uneven-gutter): a framed bar sits between two painted surfaces with unequal vertical gutters (such as a doubled margin plus grid padding).
   - [`edge-sliver`](docs/findings.md#edge-sliver): a full-bleed bottom surface stops a few pixels short of the page edge, exposing a thin strip of `body` background.
+  - [`band-alignment`](docs/findings.md#band-alignment): a header or footer bar breaks the horizontal gutter rail established by the page's other framed bands.
+  - [`floating-footer`](docs/findings.md#floating-footer): a short page leaves its footer stranded high above an empty viewport bottom.
+  - [`detached-heading`](docs/findings.md#detached-heading): bottom alignment (`align-items: end`) drops a heading far below its eyebrow and companion lead text.
+  - [`sticky-gap`](docs/findings.md#sticky-gap): a floating sticky top bar leaves an unmasked gap at the top edge where scrolled content peeks through.
   - [`covered`](docs/findings.md#covered): something sits on top of a control, so a click would land on that instead.
 - **Reading and reaching:**
   - [`contrast`](docs/findings.md#contrast): text has too little contrast with what is painted behind it.
@@ -92,8 +96,8 @@ The look reads the rendered page five ways, and no AI model takes part in any of
 
 | Reading | How ra takes it | What it finds |
 | --- | --- | --- |
-| Boxes | The layout engine's own rectangles for each element and each line of text, set against the screen, the boxes that clip them, each other, and each image's own size. | `page-scroll`, `cut-off`, `spill`, `overlap`, `off-center`, `uneven-gutter`, `edge-sliver`, `small-target`, `image`, `blank` |
-| What is on top | The element the browser reports on top at the centre of each control, tested as ra scrolls down the page in half-screen steps, up to 40 screens. | `covered` |
+| Boxes | The layout engine's own rectangles for each element and each line of text, set against the screen, the boxes that clip them, each other, and each image's own size. | `page-scroll`, `cut-off`, `spill`, `overlap`, `off-center`, `uneven-gutter`, `edge-sliver`, `band-alignment`, `floating-footer`, `detached-heading`, `small-target`, `image`, `blank` |
+| What is on top | The element the browser reports on top at the centre of each control and above floating sticky bars, tested as ra scrolls down the page in half-screen steps, up to 40 screens. | `covered`, `sticky-gap` |
 | Two pictures | The page as it is, and the page with every glyph made transparent, which shows the true background under each line of text, whatever painted it: a gradient, a photo, an overlay, or a blend. | `contrast` |
 | Roles, names, and the document | Each control's role and accessible name, which ra also prints as the outline, and the page's title, viewport, and response status. | `no-name`, `document`, `error-overlay` |
 | The console and the network | Every error logged and every request made, until the network has been quiet for 200 ms or 5 seconds have passed. | `console`, `request`, `outside`, `load`, `busy` |
@@ -250,7 +254,7 @@ pictures: .ra/look/home.desktop.png (first screen), .ra/look/home.desktop.full.p
 ra needs Node 22.18 or later and a Playwright in your project: `playwright-core`, `playwright`, or `@playwright/test`. With Bun, install it like this:
 
 ```sh
-bun add -d https://github.com/hraness/ra/releases/download/v0.6.0/hraness-ra-0.6.0.tgz playwright-core
+bun add -d https://github.com/hraness/ra/releases/download/v0.7.0/hraness-ra-0.7.0.tgz playwright-core
 bunx --no-install playwright-core install chromium
 ```
 
@@ -484,7 +488,7 @@ ra runs on macOS and Linux with playwright-core 1.58 or later. Its browser tests
 Each release on GitHub is immutable, with the packed tarball as its one asset, and GitHub records the asset's SHA-256. To check that a tarball came from a release:
 
 ```sh
-gh release verify-asset v0.6.0 hraness-ra-0.6.0.tgz -R hraness/ra
+gh release verify-asset v0.7.0 hraness-ra-0.7.0.tgz -R hraness/ra
 ```
 
 ra's browser tests run the CLI against [a fixture site](test/fixtures/site). Each of the 19 kinds of finding has a planted case there or in a test's own pages, 12 of them in `broken.html`, and `tricky.html` must stay clean. In a clone, run `bun install` and then `bun run check`, which runs the type check, the unit tests, and the build. The browser tests, `bun run test:browser`, need the Chromium that the pinned playwright-core installs: `node node_modules/playwright-core/cli.js install chromium`.

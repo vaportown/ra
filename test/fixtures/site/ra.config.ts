@@ -63,6 +63,10 @@ export default defineConfig({
     broken: { url: "/broken", note: "One of every problem." },
     // A full-bleed stage at the bottom of the page with a stray 10px body padding-bottom sliver below it.
     sliver: { url: "/sliver", views: ["desktop"] },
+    // A floating sticky header with an unmasked top gap and a narrow footer bar misaligned with the panel rail.
+    chrome: { url: "/chrome", views: ["desktop"] },
+    // A short page whose footer sits stranded halfway down the screen above empty page background.
+    "short-footer": { url: "/short-footer", views: ["desktop"] },
     // Controls that stay put under a bar that stays put too: a scroll never brings them clear, so they are
     // covered, whether ra scrolls the page or steps leave it where it is.
     pinned: { url: "/pinned", views: ["phone"] },
