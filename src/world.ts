@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * The closed world: every request that leaves the app is answered by a fake,
  * let through by name, dropped quietly by name, or stopped and reported.

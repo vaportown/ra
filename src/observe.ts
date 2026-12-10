@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * Looking at one state through one view: reach it inside its world, wait for
  * it to hold still, then write down what is there and what is wrong with it.

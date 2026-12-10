@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 // Builds the site from README.md, docs/, the skill and package.json:
 //
 //   bun site/build.ts [out]      (out defaults to site/dist, and must be empty or missing)

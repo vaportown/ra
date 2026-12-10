@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * What a project tells ra: how to run the app, which states exist, what the
  * outside world answers, and which views to look through.

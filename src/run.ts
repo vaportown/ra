@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * One run of ra: the app answering, its upstream stand-ins, and one owned
  * browser, opened together and closed together.

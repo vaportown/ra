@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 // Where the site puts each part of the README. The copy lives in README.md, docs/ and the skill; this file only
 // places it. Every `##` section of the README is either a page here or listed in `skipped`, and the build stops
 // on one that is neither, so renaming or adding a README heading means changing this file in the same change.

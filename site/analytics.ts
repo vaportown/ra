@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 import { arrivalOf, channelOf, referrerHost } from "@hraness/analytics/attribution";
 
 const host = "hraness.github.io";

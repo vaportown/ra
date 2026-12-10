@@ -1,3 +1,6 @@
+// Copyright (c) 2026 XTE Industries LLC
+// SPDX-License-Identifier: MIT
+
 /**
  * Getting the app to answer on a loopback address: run its command, serve its
  * built files, or use one that is already running.
