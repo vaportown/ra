@@ -92,7 +92,7 @@ export interface ObserveOptions {
 
 const BACKGROUND = new Set(["websocket", "eventsource", "media", "ping"]);
 const BARE =
-  "*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; -webkit-text-stroke-color: transparent !important; text-decoration-color: transparent !important; transition: none !important; }";
+  "*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; -webkit-text-stroke-color: transparent !important; text-decoration-color: transparent !important; transition: none !important; } svg text, svg tspan, svg textPath { fill: transparent !important; stroke: transparent !important; }";
 const TALLEST = 12_000;
 
 /**
@@ -421,6 +421,27 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
   };
 
   try {
+    const viewAttrs = view.attrs === undefined ? [] : Object.entries(view.attrs);
+    if (viewAttrs.length > 0) {
+      await context.addInitScript(
+        ({ entries }) => {
+          const apply = () => {
+            const root = window.document.documentElement;
+            if (!root) return false;
+            for (const [key, value] of entries) root.setAttribute(key, value);
+            return true;
+          };
+          if (!apply()) {
+            const observer = new MutationObserver(() => {
+              if (apply()) observer.disconnect();
+            });
+            observer.observe(window.document, { childList: true });
+          }
+          window.document.addEventListener("DOMContentLoaded", apply, { once: true });
+        },
+        { entries: viewAttrs },
+      );
+    }
     if (state.session !== undefined) {
       await context.addInitScript(
         ({ entries }) => {
@@ -647,6 +668,16 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
       // A part that never finishes stops the look: what it found so far and
       // what the page asked for are still reported, and the context is closed.
       try {
+        if (viewAttrs.length > 0) {
+          await bounded(
+            page.evaluate((entries) => {
+              for (const [key, value] of entries) window.document.documentElement?.setAttribute(key, value);
+            }, viewAttrs),
+            project.timeout,
+            "busy",
+            stopped(project.timeout, "applied the view's attributes"),
+          );
+        }
         await settle();
         if (state.ready !== undefined) {
           try {

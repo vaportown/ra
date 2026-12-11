@@ -94,6 +94,10 @@
       .detached-head { display: grid; grid-template-columns: 7fr 5fr; gap: 24px; align-items: end; }
       .detached-head h2 { margin: 0; font-size: 26px; line-height: 1.15; }
       .detached-head p { margin: 0; font-size: 14px; line-height: 1.65; color: var(--soft); }
+      /* Dark-on-dark HTML text and SVG text labels whose contrast is near zero. */
+      .dark-card { padding: 14px 16px; border-radius: 10px; background: #191916; }
+      .dark-card p { margin: 0 0 10px; color: #141414; font-size: 14px; }
+      .dark-card svg { display: block; }
     </style>
   </head>
   <body>
@@ -205,6 +209,16 @@
         <div class="detached-head">
           <h2>One body of work for you and your agents</h2>
           <p>When a two-column header aligns its items to the bottom, a long lead paragraph stretches the row and drops the heading far below its own eyebrow, leaving a large empty gap on the left side while the copy starts at the top on the right.</p>
+        </div>
+      </section>
+      <section id="dark-on-dark">
+        <div class="dark-card">
+          <p>Dark words lost on a dark surface</p>
+          <svg width="260" height="72" viewBox="0 0 260 72" aria-hidden="true">
+            <rect width="260" height="72" rx="6" fill="#191916" />
+            <text x="12" y="28" font-family="system-ui, sans-serif" font-size="14" fill="#141414">Dark chart axis</text>
+            <text x="12" y="54" font-family="system-ui, sans-serif" font-size="14" fill="#ffffff" fill-opacity="0.18"><tspan>Faint chart legend</tspan></text>
+          </svg>
         </div>
       </section>
     </main>

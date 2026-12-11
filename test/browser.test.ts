@@ -232,6 +232,10 @@ describe("ra check on the fixture site", () => {
       /^uneven-gutter: div\.gutter-bar "Footer bar with 20px above and 10px bel…" has uneven vertical gutters: 20px below div\.gutter-card and 10px above div\.gutter-stage \(non-collapsing margin and padding add up on the top side\)\./u,
       // A two-column section heading pushed down by align-items: end beside a taller lead paragraph.
       /^detached-heading: h2 "One body of work for you and your agents" is pushed \d+px below the top of p beside it by align-items: end \(leaving a \d+px gap under "The Field"\)\./u,
+      // Near-zero-contrast dark-on-dark HTML text and inline SVG <text> / <tspan> labels.
+      /^contrast: "Dark words lost on a dark surface" has 1(?:\.0)?:1 contrast \(#141414 on #191916\); text this size needs 4\.5:1\.$/u,
+      /^contrast: "Dark chart axis" has 1(?:\.0)?:1 contrast \(#141414 on #191916\); text this size needs 4\.5:1\.$/u,
+      /^contrast: "Faint chart legend" has 1\.\d:1 contrast \(#[0-9a-f]{6} on #191916\); text this size needs 4\.5:1\.$/u,
     ];
     for (const pattern of expected) assert.ok(said.some((line) => pattern.test(line)), `${pattern}\n${said.join("\n")}`);
   });
@@ -879,6 +883,97 @@ describe("ra snap and ra diff", () => {
     assert.ok(change!.picture !== null && existsSync(change!.picture));
     const same = await ra(["diff", "home", "--at", "desktop"], copy);
     assert.match(same.out, /resized/u);
+  });
+});
+
+describe("custom theme views", () => {
+  test("applies root html attrs and scheme before page scripts run, catching dark-palette HTML and SVG contrast bugs", async () => {
+    const project = mkdtempSync(join(scratch, "themes-"));
+    writeFileSync(
+      join(project, "index.html"),
+      `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Palettes</title>
+    <style>
+      body { margin: 0; padding: 24px; font: 16px/1.5 system-ui, sans-serif; background: #ffffff; color: #16181d; }
+      svg { display: block; margin-top: 12px; }
+      .chart-bg { fill: #ffffff; }
+      .chart-label { fill: #16181d; }
+      html[data-theme="dark"][data-palette="tokyo-night"] body { background: #191916; color: #eef0f4; }
+      html[data-theme="dark"][data-palette="tokyo-night"] .muted { color: #141414; }
+      html[data-theme="dark"][data-palette="tokyo-night"] .chart-bg { fill: #191916; }
+      html[data-theme="dark"][data-palette="tokyo-night"] .chart-label { fill: #141414; }
+    </style>
+    <script>
+      window.__earlyPalette = document.documentElement.getAttribute("data-palette") || "none";
+      window.__earlyDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>Palettes</h1>
+      <p id="seen">Static</p>
+      <p class="muted">Palette body copy</p>
+      <svg width="240" height="48" viewBox="0 0 240 48" aria-hidden="true">
+        <rect class="chart-bg" width="240" height="48" />
+        <text class="chart-label" x="12" y="30" font-family="system-ui, sans-serif" font-size="14">Palette chart label</text>
+      </svg>
+    </main>
+    <script>
+      document.getElementById("seen").textContent = window.__earlyPalette + ":" + (window.__earlyDark ? "dark" : "light");
+    </script>
+  </body>
+</html>
+`,
+    );
+    writeFileSync(
+      join(project, "ra.config.ts"),
+      `import { defineConfig } from ${JSON.stringify(index)};
+export default defineConfig({
+  app: { static: "." },
+  views: [
+    { name: "paper-light", width: 1280, height: 800, scheme: "light", attrs: { "data-theme": "light", "data-palette": "paper" } },
+    { name: "tokyo-dark", width: 1280, height: 800, scheme: "dark", attrs: { "data-theme": "dark", "data-palette": "tokyo-night" } },
+  ],
+  states: {
+    palettes: "/",
+    "palettes-no-js": { url: "/", javascript: false, views: ["tokyo-dark"] },
+  },
+});
+`,
+    );
+    const ran = await ra(["check", "--json"], project);
+    assert.equal(ran.status, 1, ran.err);
+    const found = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
+
+    const light = found.find((look) => look.state === "palettes" && look.view === "paper-light")!;
+    assert.deepEqual(messages(found, "palettes", "paper-light"), []);
+    assert.ok(light.outline.some((line) => line.includes("paper:light")), light.outline.join("\n"));
+
+    const dark = found.find((look) => look.state === "palettes" && look.view === "tokyo-dark")!;
+    assert.ok(dark.outline.some((line) => line.includes("tokyo-night:dark")), dark.outline.join("\n"));
+    const darkMessages = messages(found, "palettes", "tokyo-dark");
+    assert.ok(
+      darkMessages.some((line) => /^contrast: "Palette body copy" has 1(?:\.0)?:1 contrast \(#141414 on #191916\)/u.test(line)),
+      darkMessages.join("\n"),
+    );
+    assert.ok(
+      darkMessages.some((line) => /^contrast: "Palette chart label" has 1(?:\.0)?:1 contrast \(#141414 on #191916\)/u.test(line)),
+      darkMessages.join("\n"),
+    );
+
+    const noJsMessages = messages(found, "palettes-no-js", "tokyo-dark");
+    assert.ok(
+      noJsMessages.some((line) => /^contrast: "Palette body copy" has 1(?:\.0)?:1 contrast \(#141414 on #191916\)/u.test(line)),
+      noJsMessages.join("\n"),
+    );
+    assert.ok(
+      noJsMessages.some((line) => /^contrast: "Palette chart label" has 1(?:\.0)?:1 contrast \(#141414 on #191916\)/u.test(line)),
+      noJsMessages.join("\n"),
+    );
   });
 });
 

@@ -116,39 +116,52 @@ export function findLowContrast(samples: readonly TextSample[], painted: Image, 
         }
       }
     }
-    // Nothing changed: the text is not what is painted here.
-    if (ink === undefined || under === undefined || strongest < 12) continue;
-
-    // The ink must lie between its background and its own colour. Anything
-    // else means the text is not painted the way its style says.
-    const expected = blend([red, green, blue], alpha, under);
-    const span = distance(expected, under);
-    // A glyph the colour of the underlying pixel cannot cause the visible change above.
-    // For example, a sticky layer can shift between full-page pictures on a phone.
-    if (span <= 1) continue;
-    const along =
-      ((ink[0] - under[0]) * (expected[0] - under[0])
-        + (ink[1] - under[1]) * (expected[1] - under[1])
-        + (ink[2] - under[2]) * (expected[2] - under[2]))
-        / (span * span);
-    const nearest: Rgb = [
-      under[0] + (expected[0] - under[0]) * along,
-      under[1] + (expected[1] - under[1]) * along,
-      under[2] + (expected[2] - under[2]) * along,
-    ];
-    if (along < 0.15 || along > 1.25 || distance(ink, nearest) > 40) continue;
+    const visibleChange = ink !== undefined && under !== undefined && strongest >= 12;
+    if (ink !== undefined && under !== undefined && strongest >= 12) {
+      // The ink must lie between its background and its own colour. Anything
+      // else means the text is not painted the way its style says.
+      const expected = blend([red, green, blue], alpha, under);
+      const span = distance(expected, under);
+      // A glyph the colour of the underlying pixel cannot cause the visible change above.
+      // For example, a sticky layer can shift between full-page pictures on a phone.
+      if (span <= 1) continue;
+      const along =
+        ((ink[0] - under[0]) * (expected[0] - under[0])
+          + (ink[1] - under[1]) * (expected[1] - under[1])
+          + (ink[2] - under[2]) * (expected[2] - under[2]))
+          / (span * span);
+      const nearest: Rgb = [
+        under[0] + (expected[0] - under[0]) * along,
+        under[1] + (expected[1] - under[1]) * along,
+        under[2] + (expected[2] - under[2]) * along,
+      ];
+      if (along < 0.15 || along > 1.25 || distance(ink, nearest) > 40) continue;
+    }
 
     // Judge against the whole background under the line, a sample at a time.
     const step = Math.max(1, Math.floor(Math.sqrt(((right - left) * (bottom - top)) / 600)));
     const ratios: number[] = [];
     const backgrounds: Rgb[] = [];
+    const spans: number[] = [];
     for (let y = top; y < bottom; y += step) {
       for (let x = left; x < right; x += step) {
         const b = (y * bare.width + x) * 4;
         const background: Rgb = [bare.data[b]!, bare.data[b + 1]!, bare.data[b + 2]!];
+        const blended = blend([red, green, blue], alpha, background);
         backgrounds.push(background);
-        ratios.push(contrastRatio(blend([red, green, blue], alpha, background), background));
+        ratios.push(contrastRatio(blended, background));
+        if (!visibleChange) spans.push(distance(blended, background));
       }
+    }
+    if (!visibleChange) {
+      // Nothing (or almost nothing) changed between the painted and bare shots.
+      // Skip when the expected ink colour stands far enough from the bare
+      // background that painted glyphs would have changed it clearly (meaning
+      // something covered or clipped the text). Keep it when the expected ink
+      // colour already sits right next to the bare background (invisible or
+      // near-zero-contrast text).
+      spans.sort((a, b) => a - b);
+      if (spans[Math.floor(spans.length * 0.75)]! >= 24) continue;
     }
     const order = ratios.map((_, index) => index).sort((a, b) => ratios[a]! - ratios[b]!);
     const needs = neededRatio(sample.size, sample.weight);

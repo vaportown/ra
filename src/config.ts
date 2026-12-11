@@ -139,6 +139,10 @@ export interface ViewSpec {
   touch?: boolean;
   /** Device pixels per CSS pixel. */
   scale?: number;
+  /** Default colour scheme for this view, before any `.dark` or `.light` modifier. */
+  scheme?: "light" | "dark";
+  /** Attributes to set on the root `<html>` element before page scripts run and before settling, such as `{ "data-theme": "dark", "data-palette": "tokyo-night" }`. */
+  attrs?: Record<string, string>;
 }
 
 export type AppSpec =
@@ -200,6 +204,8 @@ export interface View {
   forcedColors?: boolean;
   /** Whether animations are left running. */
   motion: boolean;
+  /** Attributes to set on the root `<html>` element before page scripts run and before settling. */
+  attrs?: Record<string, string>;
 }
 
 export interface State extends Omit<StateSpec, "world" | "views" | "accept"> {
@@ -260,8 +266,9 @@ export function resolveView(name: string, custom: readonly ViewSpec[] = []): Vie
     height: spec.height,
     touch: spec.touch ?? false,
     scale: spec.scale ?? 1,
-    scheme: "light",
+    scheme: spec.scheme ?? "light",
     motion: false,
+    ...(spec.attrs === undefined ? {} : { attrs: { ...spec.attrs } }),
   };
   for (const modifier of modifiers) {
     if (modifier === "dark" || modifier === "light") view.scheme = modifier;
@@ -290,6 +297,7 @@ export function mergeWorlds(base: World | undefined, over: World | undefined): R
 }
 
 const CONFIG_KEYS = ["app", "views", "world", "states", "accept", "tapTarget", "timeout", "settle", "locale", "timezone"];
+const VIEW_KEYS = ["name", "width", "height", "touch", "scale", "scheme", "attrs"];
 const STATE_KEYS = [
   "url", "note", "world", "storage", "session", "cookies", "clock", "ready", "steps", "see", "expect", "status", "views", "accept", "scroll", "live", "javascript",
 ];
@@ -385,6 +393,23 @@ export function readConfig(config: Config, root: string, file: string | null = n
     if (view === null || typeof view !== "object" || typeof view.name !== "string" || !/^[a-z][a-z0-9-]*$/u.test(view.name) || !sized(view.width) || !sized(view.height)) {
       const got = view === null || typeof view !== "object" ? shown(view) : `name ${shown(view.name)}, width ${shown(view.width)} and height ${shown(view.height)}`;
       throw new ConfigError(`A view needs a lowercase name, a width and a height; got ${got}.`);
+    }
+    checkKeys(view, VIEW_KEYS, `View "${view.name}"`);
+    if (view.scheme !== undefined && view.scheme !== "light" && view.scheme !== "dark") {
+      throw new ConfigError(`View "${view.name}" has scheme set to ${shown(view.scheme)}; use "light" or "dark".`);
+    }
+    if (view.attrs !== undefined) {
+      if (view.attrs === null || typeof view.attrs !== "object" || Array.isArray(view.attrs)) {
+        throw new ConfigError(`View "${view.name}" attrs must map attribute names to string values, such as { "data-theme": "dark" }.`);
+      }
+      for (const [attr, value] of Object.entries(view.attrs)) {
+        if (!/^[^\s/>="'\0]+$/u.test(attr)) {
+          throw new ConfigError(`View "${view.name}" attrs has an invalid attribute name ${shown(attr)}.`);
+        }
+        if (typeof value !== "string") {
+          throw new ConfigError(`View "${view.name}" attrs["${attr}"] is ${shown(value)}; attribute values must be strings.`);
+        }
+      }
     }
   }
   const viewNames = config.views === undefined ? ["desktop", "phone"] : config.views.map((view) => (typeof view === "string" ? view : view.name));
