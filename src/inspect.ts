@@ -704,14 +704,15 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
         // The inside of the box, in the same coordinates as the text in it:
         // a transform here or further up scales both.
         const rect = el.getBoundingClientRect();
-        const width = (el as HTMLElement).offsetWidth;
-        const height = (el as HTMLElement).offsetHeight;
+        const isSvgEl = el.namespaceURI === "http://www.w3.org/2000/svg";
+        const width = isSvgEl ? 0 : (el as HTMLElement).offsetWidth;
+        const height = isSvgEl ? 0 : (el as HTMLElement).offsetHeight;
         const scaleX = width > 0 ? rect.width / width : 1;
         const scaleY = height > 0 ? rect.height / height : 1;
-        const left = rect.left + el.clientLeft * scaleX;
-        const top = rect.top + el.clientTop * scaleY;
-        const right = left + el.clientWidth * scaleX;
-        const bottom = top + el.clientHeight * scaleY;
+        const left = isSvgEl ? rect.left + (parseFloat(style.borderLeftWidth) || 0) : rect.left + el.clientLeft * scaleX;
+        const top = isSvgEl ? rect.top + (parseFloat(style.borderTopWidth) || 0) : rect.top + el.clientTop * scaleY;
+        const right = isSvgEl ? rect.right - (parseFloat(style.borderRightWidth) || 0) : left + el.clientWidth * scaleX;
+        const bottom = isSvgEl ? rect.bottom - (parseFloat(style.borderBottomWidth) || 0) : top + el.clientHeight * scaleY;
         if (x !== "visible") {
           clip.vl = Math.max(clip.vl, left);
           clip.vr = Math.min(clip.vr, right);
@@ -783,7 +784,7 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
     }
     return result;
   };
-  const NOT_TEXT = new Set(["script", "style", "noscript", "template", "textarea", "option", "select", "title"]);
+  const NOT_TEXT = new Set(["script", "style", "noscript", "template", "textarea", "option", "select", "title", "desc"]);
   // With scripts off, what a page puts in <noscript> is what the reader sees.
   if (!scripts) NOT_TEXT.delete("noscript");
   const range = doc.createRange();
@@ -2124,15 +2125,30 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
   // The full picture paints a layer that does not scroll where it is at the current scroll offset, and
   // there it can lie over text scrolled out of sight, which it never covers on the screen.
   const pinned = all.filter((el) => cs(el).position === "fixed" && visible(el)).map((el) => ({ el, box: el.getBoundingClientRect() }));
+  const SVG_NS = "http://www.w3.org/2000/svg";
   for (const run of runs) {
     if (texts.length >= 2500) break;
-    if (sampled.has(run.el) || !subject(run.el) || inPicture(run.el) || !/[\p{L}\p{N}]/u.test(run.text)) continue;
+    const isSvg = run.el.namespaceURI === SVG_NS;
+    // An <svg> chart or diagram commonly carries role="img" or aria-hidden="true" while
+    // sighted readers still read its <text> labels; only skip if an outer HTML picture wraps it.
+    const inPic = isSvg ? inPicture(parentOf(run.el.closest("svg") ?? run.el)) : inPicture(run.el);
+    if (sampled.has(run.el) || !subject(run.el) || inPic || !/[\p{L}\p{N}]/u.test(run.text)) continue;
     sampled.add(run.el);
     if (run.el.closest(':disabled, [aria-disabled="true"]')) continue;
     const style = cs(run.el);
     if (style.backgroundClip === "text" || style.getPropertyValue("-webkit-background-clip") === "text") continue;
     if (style.mixBlendMode !== "normal" || style.textShadow !== "none") continue;
-    const color = colorOf(style.getPropertyValue("-webkit-text-fill-color") || style.color);
+    let color: [number, number, number, number] | null;
+    let extraOpacity = 1;
+    if (isSvg) {
+      const fill = style.fill;
+      if (!fill || fill === "none" || fill.startsWith("url(")) continue;
+      color = colorOf(fill);
+      const fillOpacity = parseFloat(style.fillOpacity);
+      extraOpacity = Number.isNaN(fillOpacity) ? 1 : Math.min(1, Math.max(0, fillOpacity));
+    } else {
+      color = colorOf(style.getPropertyValue("-webkit-text-fill-color") || style.color);
+    }
     if (!color) continue;
     const clip = clipWithin(run.el);
     const rect = run.rects[0]!;
@@ -2144,12 +2160,21 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
     if (right - left < 3 || bottom - top < 3 || hiddenUnder(run.el, left, top, right, bottom)) continue;
     const offScreen = top < 0 || bottom > vh || left < 0 || right > vw;
     if (offScreen && pinned.some(({ el, box }) => !within(el, run.el) && box.left < right && box.right > left && box.top < bottom && box.bottom > top)) continue;
+    let size = parseFloat(style.fontSize);
+    if (isSvg) {
+      const graphics = (typeof (run.el as SVGGraphicsElement).getScreenCTM === "function" ? run.el : run.el.closest("text")) as SVGGraphicsElement | null;
+      const ctm = graphics?.getScreenCTM?.();
+      if (ctm) {
+        const scale = Math.hypot(ctm.c, ctm.d);
+        if (scale > 0) size *= scale;
+      }
+    }
     texts.push({
       where: describe(run.el),
       text: cut(run.text, 40),
       box: { x: left + offsetX, y: top + offsetY, width: right - left, height: bottom - top },
-      color: [color[0], color[1], color[2], color[3] * opacityOf(run.el)],
-      size: parseFloat(style.fontSize),
+      color: [color[0], color[1], color[2], color[3] * extraOpacity * opacityOf(run.el)],
+      size,
       weight: Number(style.fontWeight) || 400,
     });
   }

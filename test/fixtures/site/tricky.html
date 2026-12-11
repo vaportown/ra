@@ -226,6 +226,7 @@
       <div class="mockup" role="img" aria-label="A sign-in form, drawn">
         <p>Your <s>password</s></p>
         <button type="button" disabled>Send</button> <a>Forgot it?</a>
+        <svg width="120" height="24" viewBox="0 0 120 24" aria-hidden="true"><rect width="120" height="24" fill="#e8e8e8" /><text x="6" y="16" font-size="12" fill="#d8d8d8">Decorative</text></svg>
       </div>
 
       <h2>A line drawn larger</h2>
@@ -292,6 +293,21 @@
         <h3>Bottom-aligned title beside an illustration</h3>
         <img src="/ok.png" alt="A soft gradient illustration" width="240" height="160" />
       </div>
+
+      <h2>SVG charts with readable labels</h2>
+      <figure style="margin: 0 0 16px;">
+        <svg width="260" height="64" viewBox="0 0 260 64" aria-hidden="true" style="display: block;">
+          <rect width="260" height="64" rx="6" fill="#191916" />
+          <text x="14" y="28" font-family="system-ui, sans-serif" font-size="14" fill="#eef0f4">Quarterly revenue</text>
+          <text x="14" y="48" font-family="system-ui, sans-serif" font-size="14" fill="#141414" style="display: none;">Hidden axis label</text>
+          <text x="180" y="28" font-family="system-ui, sans-serif" font-size="14" fill="none" stroke="#eef0f4" stroke-width="1">Outline</text>
+        </svg>
+        <figcaption>Revenue grew each quarter.</figcaption>
+      </figure>
+      <svg width="160" height="40" viewBox="0 0 160 40" role="img" aria-label="Status badge" style="display: block;">
+        <rect width="160" height="40" rx="6" fill="#191916" />
+        <text x="14" y="25" font-family="system-ui, sans-serif" font-size="14" fill="#eef0f4"><tspan>Status ready</tspan></text>
+      </svg>
     </main>
     <nav class="recent" aria-label="Recent pages">
       <a href="/">The home page, which has nothing wrong with it</a>

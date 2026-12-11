@@ -124,6 +124,27 @@ describe("views and config", () => {
     assert.deepEqual(resolveView("1024x768.touch.motion"), { name: "1024x768.touch.motion", width: 1024, height: 768, touch: true, scale: 1, scheme: "light", motion: true });
     assert.equal(resolveView("phone.dark.forced-colors").forcedColors, true);
     assert.equal(resolveView("kiosk.dark", [{ name: "kiosk", width: 1080, height: 1920 }]).width, 1080);
+    const themed = resolveView("tokyo-dark", [
+      { name: "tokyo-dark", width: 1440, height: 900, scheme: "dark", attrs: { "data-theme": "dark", "data-palette": "tokyo-night" } },
+    ]);
+    assert.deepEqual(themed, {
+      name: "tokyo-dark",
+      width: 1440,
+      height: 900,
+      touch: false,
+      scale: 1,
+      scheme: "dark",
+      motion: false,
+      attrs: { "data-theme": "dark", "data-palette": "tokyo-night" },
+    });
+    assert.equal(
+      resolveView("tokyo-dark.light", [{ name: "tokyo-dark", width: 1440, height: 900, scheme: "dark", attrs: { "data-palette": "tokyo-night" } }]).scheme,
+      "light",
+    );
+    assert.deepEqual(
+      resolveView("tokyo.dark", [{ name: "tokyo", width: 1440, height: 900, attrs: { "data-palette": "tokyo-night" } }]).attrs,
+      { "data-palette": "tokyo-night" },
+    );
     assert.throws(() => resolveView("watch"), ConfigError);
     assert.throws(() => resolveView("phone.sideways"), /Unknown view modifier/u);
   });
@@ -187,6 +208,35 @@ describe("views and config", () => {
         (error: unknown) => error instanceof ConfigError && error.message === `A view needs a lowercase name, a width and a height; got ${said}.`,
       );
     }
+    const project = readConfig(
+      {
+        views: [{ name: "tokyo-dark", width: 1440, height: 900, scheme: "dark", attrs: { "data-theme": "dark", "data-palette": "tokyo-night" } }],
+        states: { home: "/" },
+      },
+      scratch,
+    );
+    assert.equal(project.views[0]!.scheme, "dark");
+    assert.deepEqual(project.views[0]!.attrs, { "data-theme": "dark", "data-palette": "tokyo-night" });
+    assert.throws(
+      () => readConfig({ views: [{ name: "bad", width: 800, height: 600, scheme: "dim" }], states: { home: "/" } } as never, scratch),
+      /View "bad" has scheme set to "dim"; use "light" or "dark"\./u,
+    );
+    assert.throws(
+      () => readConfig({ views: [{ name: "bad", width: 800, height: 600, attrs: ["data-theme"] }], states: { home: "/" } } as never, scratch),
+      /View "bad" attrs must map attribute names to string values/u,
+    );
+    assert.throws(
+      () => readConfig({ views: [{ name: "bad", width: 800, height: 600, attrs: { "data theme": "dark" } }], states: { home: "/" } } as never, scratch),
+      /View "bad" attrs has an invalid attribute name "data theme"\./u,
+    );
+    assert.throws(
+      () => readConfig({ views: [{ name: "bad", width: 800, height: 600, attrs: { "data-theme": 1 } }], states: { home: "/" } } as never, scratch),
+      /View "bad" attrs\["data-theme"\] is 1; attribute values must be strings\./u,
+    );
+    assert.throws(
+      () => readConfig({ views: [{ name: "bad", width: 800, height: 600, theme: "dark" }], states: { home: "/" } } as never, scratch),
+      /View "bad" has an unknown setting "theme"\./u,
+    );
   });
 
   test("refuses a rule or an answer it cannot use when the config loads, and says how to write it", () => {
@@ -585,6 +635,37 @@ describe("contrast", () => {
     painted.data.set([54, 54, 54, 255], 0);
     const [problem] = findLowContrast([{ ...sample, color: [54, 54, 54, 1] }], painted, bare);
     assert.ok(problem && problem.ratio < 2 && problem.background === "#0f0f0f");
+  });
+
+  test("catches invisible and near-zero-contrast text while still skipping covered text", () => {
+    const fill = (rgb: [number, number, number]): Image => {
+      const data = new Uint8Array(40 * 16 * 4);
+      for (let i = 0; i < data.length; i += 4) data.set([...rgb, 255], i);
+      return { width: 40, height: 16, data };
+    };
+    const sample = { where: "p.dark", text: "Hidden on dark", box: { x: 0, y: 0, width: 40, height: 16 }, size: 14, weight: 400 };
+
+    // Dark-on-dark (#141414 on #191916) where anti-aliased glyph diff is < 12.
+    const darkBare = fill([25, 25, 22]);
+    const darkPainted = { ...darkBare, data: darkBare.data.slice() };
+    darkPainted.data.set([22, 22, 21, 255], (8 * 40 + 10) * 4);
+    const [nearZero] = findLowContrast([{ ...sample, color: [20, 20, 20, 1] }], darkPainted, darkBare);
+    assert.ok(nearZero !== undefined);
+    assert.equal(nearZero.text, "#141414");
+    assert.equal(nearZero.background, "#191916");
+    assert.ok(nearZero.ratio <= 1.1 && nearZero.needs === 4.5);
+
+    // Exact 1:1 same colour (#191916 on #191916) with zero pixel diff between painted and bare.
+    const [exact] = findLowContrast([{ ...sample, color: [25, 25, 22, 1] }], darkBare, darkBare);
+    assert.ok(exact !== undefined);
+    assert.equal(exact.ratio, 1);
+    assert.equal(exact.text, "#191916");
+    assert.equal(exact.background, "#191916");
+
+    // Covered text whose colour should have produced a clear visible change is still skipped.
+    assert.deepEqual(findLowContrast([{ ...sample, color: [255, 255, 255, 1] }], darkBare, darkBare), []);
+    const lightBare = fill([255, 255, 255]);
+    assert.deepEqual(findLowContrast([{ ...sample, color: [185, 189, 199, 1] }], lightBare, lightBare), []);
   });
 });
 

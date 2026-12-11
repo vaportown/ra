@@ -390,7 +390,7 @@ With `command`, the app runs in its own process group under a small keeper proce
 - The built-in views are `desktop` (1440×900), `tablet` (820×1180, touch), `phone` (390×844, touch), and `narrow` (320×640, touch).
 - A size such as `1024x768` also works.
 - Any of these can be followed by `.dark`, `.light`, `.touch`, `.motion` (which leaves animations running), or `.forced-colors` (which uses system colors).
-- Custom views are `{ name, width, height, touch?, scale? }`.
+- Custom views are `{ name, width, height, touch?, scale?, scheme?, attrs? }`. `attrs` sets attributes on `<html>` before page scripts run and before settling, such as `{ "data-theme": "dark", "data-palette": "tokyo-night" }`.
 - The default is `["desktop", "phone"]`.
 
 **`world`** says what everything outside the app answers. Set it for the whole project and lay more over it for each state:

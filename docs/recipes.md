@@ -18,6 +18,35 @@ For views, use `desktop` and `phone` always. Add `phone.dark` when the app has a
 
 A look takes about one to four seconds, and four run at once. Thirty states through three views is about a minute.
 
+## Dark mode, palettes and SVG charts
+
+When a site switches themes through attributes on `<html>` (such as `data-theme="dark"` or `data-palette="tokyo-night"`), define custom views with `scheme` and `attrs` so `ra` checks every palette and polarity:
+
+```ts
+export default defineConfig({
+  app: { static: "dist" },
+  views: [
+    "desktop",
+    "phone",
+    { name: "paper-light", width: 1440, height: 900, scheme: "light", attrs: { "data-theme": "light", "data-palette": "paper" } },
+    { name: "paper-dark", width: 1440, height: 900, scheme: "dark", attrs: { "data-theme": "dark", "data-palette": "paper" } },
+    { name: "tokyo-dark", width: 1440, height: 900, scheme: "dark", attrs: { "data-theme": "dark", "data-palette": "tokyo-night" } },
+  ],
+  states: {
+    home: "/",
+    charts: "/charts",
+  },
+});
+```
+
+`attrs` is applied to `document.documentElement` before page scripts run and again before the page settles, so both CSS attribute selectors and theme-init scripts see the view's attributes. Modifiers still compose with custom views on the command line:
+
+```sh
+ra look charts --at tokyo-dark,tokyo-dark.touch
+```
+
+Contrast checks cover dark-on-dark and near-invisible text (down to 1:1) as well as inline SVG `<text>` and `<tspan>` labels using their computed `fill` and `fill-opacity`. Charts rendered as `<svg aria-hidden="true">` or `<svg role="img">` paired with a `<figcaption>` still have their SVG text labels checked against the painted pixels behind them.
+
 ## A static site
 
 Marketing sites, documentation and landing pages.
