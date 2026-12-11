@@ -46,6 +46,7 @@ export const groups: { label: string; pages: Page[] }[] = [
       { slug: "how-it-compares", readme: "how-it-compares", searchTitle: "Visual linter vs screenshot testing, vision models and axe-core" },
       { slug: "design-decisions", readme: "design-decisions", searchTitle: "Design decisions behind deterministic visual linting" },
       { slug: "verification", readme: "verification", searchTitle: "Release verification and false-positive test suite" },
+      { slug: "faq", readme: "faq", searchTitle: "FAQ: visual regression testing, WCAG contrast checker, and Claude Code skills" },
       { slug: "from-direct", file: "docs/from-direct.md" },
     ],
   },

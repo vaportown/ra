@@ -839,8 +839,8 @@ describe("docs", () => {
     const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
     const { version } = JSON.parse(read("../package.json")) as { version: string };
     const readme = read("../README.md");
-    const tarball = `https://github.com/hraness/ra/releases/download/v${version}/hraness-ra-${version}.tgz`;
-    for (const line of [`npm install -D ${tarball} playwright-core\n`, `bun add -d ${tarball} playwright-core\n`, `gh release verify-asset v${version} hraness-ra-${version}.tgz -R hraness/ra\n`]) {
+    const tarball = `https://github.com/vaportown/ra/releases/download/v${version}/hraness-ra-${version}.tgz`;
+    for (const line of [`npm install -D ${tarball} playwright-core\n`, `bun add -d ${tarball} playwright-core\n`, `gh release verify-asset v${version} hraness-ra-${version}.tgz -R vaportown/ra\n`]) {
       assert.ok(readme.includes(line), `README.md should have this line for ${version}: ${line}`);
     }
     const named = [...readme.matchAll(/\bv(\d+\.\d+\.\d+)\b|hraness-ra-(\d+\.\d+\.\d+)\.tgz/gu)].map((match) => match[1] ?? match[2]);

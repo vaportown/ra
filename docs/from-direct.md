@@ -1,6 +1,6 @@
 # From Direct to ra
 
-[Direct](https://github.com/hraness/direct) gave each state of an app its own URL, with the real interface running on fixture data behind a port the app owned. A browser agent could open the signed-in, empty or mid-error state and get the same page every time. It reached version 0.7.29 and has since been retired.
+[Direct](https://github.com/vaportown/direct) gave each state of an app its own URL, with the real interface running on fixture data behind a port the app owned. A browser agent could open the signed-in, empty or mid-error state and get the same page every time. It reached version 0.7.29 and has since been retired.
 
 ra keeps Direct's core idea and drops nearly everything built around it. This page records the judgement, so that the next tool does not grow back what was cut.
 
