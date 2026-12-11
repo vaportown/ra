@@ -2,11 +2,14 @@
 
 **Visual linter for coding agents**
 
-[![Release](https://img.shields.io/github/v/release/hraness/ra?label=release)](https://github.com/hraness/ra/releases/latest)
-[![CI](https://github.com/hraness/ra/actions/workflows/ci.yml/badge.svg)](https://github.com/hraness/ra/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-vapor.town%2Fra-111827)](https://vapor.town/ra/)
+[![Release](https://img.shields.io/github/v/release/vaportown/ra?label=release)](https://github.com/vaportown/ra/releases/latest)
+[![CI](https://github.com/vaportown/ra/actions/workflows/ci.yml/badge.svg)](https://github.com/vaportown/ra/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 ra is an open-source visual linter for web UI: it measures rendered layout and painted contrast in Chromium without baseline screenshots. For native apps, `ra walk` runs your project’s UI tests and keeps their screenshots and logs.
+
+Read the full guides, findings reference, and agent docs at **[vapor.town/ra](https://vapor.town/ra/)**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/media/ra-flow-dark.png">
@@ -18,7 +21,7 @@ ra is an open-source visual linter for web UI: it measures rendered layout and p
 Lint a live page of your running web app in Chromium with one command and zero configuration. You’ll need Node 22.18 or later on macOS or Linux and a Playwright Chromium install.
 
 ```sh
-npm install -D https://github.com/hraness/ra/releases/download/v0.7.0/hraness-ra-0.7.0.tgz playwright-core
+npm install -D https://github.com/vaportown/ra/releases/download/v0.7.0/hraness-ra-0.7.0.tgz playwright-core
 npx playwright-core install chromium
 npx ra look http://127.0.0.1:3000/ --at phone
 ```
@@ -204,7 +207,7 @@ For browser states:
 
 A look is short, and it is text the agent can act on. On ra's fixture site, a page with nothing wrong prints 52 lines, about 500 tokens at four characters a token: “no findings”, an outline whose lines map onto `getByRole`, a sketch of the layout, and where the pictures are. The broken page at phone prints 123 lines, about 1,900 tokens, for 37 findings. A picture of that whole page, 921×2523, would cost up to 3,003 tokens under [Claude's formula](https://platform.claude.com/docs/en/build-with-claude/vision) of one token for each 28×28-pixel patch.
 
-When one faint colour is used in many places, a look names the first ten texts and counts the rest. On one public page, 235 of 237 findings were the same grey at 3.5:1: listing every one took 532 lines, and naming ten takes 83 ([#11](https://github.com/hraness/ra/pull/11)).
+When one faint colour is used in many places, a look names the first ten texts and counts the rest. On one public page, 235 of 237 findings were the same grey at 3.5:1: listing every one took 532 lines, and naming ten takes 83 ([#11](https://github.com/vaportown/ra/pull/11)).
 
 <details>
 <summary>A look at a page with nothing wrong, trimmed</summary>
@@ -254,7 +257,7 @@ pictures: .ra/look/home.desktop.png (first screen), .ra/look/home.desktop.full.p
 ra needs Node 22.18 or later and a Playwright in your project: `playwright-core`, `playwright`, or `@playwright/test`. With Bun, install it like this:
 
 ```sh
-bun add -d https://github.com/hraness/ra/releases/download/v0.7.0/hraness-ra-0.7.0.tgz playwright-core
+bun add -d https://github.com/vaportown/ra/releases/download/v0.7.0/hraness-ra-0.7.0.tgz playwright-core
 bunx --no-install playwright-core install chromium
 ```
 
@@ -488,19 +491,33 @@ ra runs on macOS and Linux with playwright-core 1.58 or later. Its browser tests
 Each release on GitHub is immutable, with the packed tarball as its one asset, and GitHub records the asset's SHA-256. To check that a tarball came from a release:
 
 ```sh
-gh release verify-asset v0.7.0 hraness-ra-0.7.0.tgz -R hraness/ra
+gh release verify-asset v0.7.0 hraness-ra-0.7.0.tgz -R vaportown/ra
 ```
 
 ra's browser tests run the CLI against [a fixture site](test/fixtures/site). Each of the 19 kinds of finding has a planted case there or in a test's own pages, 12 of them in `broken.html`, and `tricky.html` must stay clean. In a clone, run `bun install` and then `bun run check`, which runs the type check, the unit tests, and the build. The browser tests, `bun run test:browser`, need the Chromium that the pinned playwright-core installs: `node node_modules/playwright-core/cli.js install chromium`.
 
-To report a false alarm or a problem ra missed, [open an issue](https://github.com/hraness/ra/issues) with the page, or a small copy of it, and what ra printed.
+To report a false alarm or a problem ra missed, [open an issue](https://github.com/vaportown/ra/issues) with the page, or a small copy of it, and what ra printed.
+
+## FAQ
+
+### How does ra differ from screenshot-based visual regression testing?
+
+Traditional visual regression testing tools compare a new screenshot pixel-by-pixel against an approved baseline image. Those baselines flake across macOS and Linux font rendering and cannot tell whether a brand-new screen is broken on its first render. ra checks the rendered DOM geometry, hit targets, and painted pixels in Chromium against deterministic layout and accessibility rules, so `ra check` catches clipping, overflow, overlap, covered controls, and sideways scrolling in CI with zero baseline images to maintain. For local refactors, `ra snap` and `ra diff` report structural movement and size changes in plain text.
+
+### Can I use ra as an automated WCAG contrast checker in CI?
+
+Yes. Unlike CSS-only contrast tools that skip gradients, background photos, overlays, and blend modes, ra works as a painted-pixel WCAG contrast checker. It captures the rendered page and a second pass with transparent glyphs to measure the actual painted background behind every line of text against WCAG 2.2 SC 1.4.3 thresholds (4.5:1 for normal text and 3:1 for large text). Running `ra check` in CI fails the build when painted contrast drops below threshold, alongside WCAG reflow checks at 320px (`narrow`) and crowded tap-target checks (`small-target`).
+
+### How do I install ra as a Claude Code skill?
+
+ra ships a ready-to-use skill at [`skills/ra/SKILL.md`](skills/ra/SKILL.md) that works with Claude Code skills, Cursor, and Codex. After installing the package, copy the skill directory into `.claude/skills/ra` (`cp -R node_modules/@hraness/ra/skills/ra .claude/skills/`). Claude Code can then run `ra look`, `ra check`, `ra snap`/`ra diff`, and `ra walk` to inspect compact text findings and checkpoint screenshots while editing UI.
 
 ## Documentation
 
 - [Recipes](docs/recipes.md): configure repeatable browser states, mock SSR upstreams, verify product examples and replay native or browser journeys.
 - [Findings](docs/findings.md): how each visual lint rule measures layout, alignment, contrast and interaction problems, and how to accept a finding.
 - [The skill](skills/ra/SKILL.md): how a coding agent runs the visual linter on a rendered screen, reads findings and replays a user journey.
-- [From Direct to ra](docs/from-direct.md): ra replaces [Direct](https://github.com/hraness/direct), an earlier Hraness framework that also gave each state of an app its own URL in a fixture world. This page says what ra kept, what it dropped, and why.
+- [From Direct to ra](docs/from-direct.md): ra replaces [Direct](https://github.com/vaportown/direct), an earlier Hraness framework that also gave each state of an app its own URL in a fixture world. This page says what ra kept, what it dropped, and why.
 
 Everything here is also on [vapor.town/ra](https://vapor.town/ra/), with each page in Markdown and an [llms.txt](https://vapor.town/ra/llms.txt) for agents.
 
