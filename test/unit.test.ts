@@ -835,6 +835,15 @@ describe("findings", () => {
 });
 
 describe("docs", () => {
+  test("the README lists every finding kind in the reference", () => {
+    const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+    const names = (text: string) => [...text.matchAll(/`([a-z-]+)`/gu)].map((match) => match[1]);
+    const reference = read("../docs/findings.md").match(/^### `.+$/gmu) ?? [];
+    const bullets = [...read("../README.md").matchAll(/^  - \[(.+?)\]\(docs\/findings\.md#/gmu)];
+    assert.ok(reference.length > 0);
+    assert.deepEqual(bullets.flatMap((m) => names(m[1]!)).sort(), reference.flatMap(names).sort());
+  });
+
   test("the README installs and verifies the release that package.json names", () => {
     const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
     const { version } = JSON.parse(read("../package.json")) as { version: string };

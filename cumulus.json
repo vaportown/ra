@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "documents": ["README.md"],
+  "claims": {
+    "vlint.findings": {
+      "statement": "The README lists each finding kind in the reference and illustrates a subset of the broken phone fixture.",
+      "sources": [
+        {"path": "src/inspect.ts"},
+        {"path": "src/observe.ts"},
+        {"path": "src/contrast.ts"},
+        {"path": "docs/findings.md"},
+        {"path": "test/fixtures/site/broken.html"},
+        {"path": "test/browser.test.ts"}
+      ],
+      "review": "Compare the README list with the reference and the kinds reported by the browser suite. Run vlint look broken --at phone --json in test/fixtures/site and compare the pictured examples. Totals can vary with Chromium and the platform.",
+      "targets": [{"path": "README.md", "quote": "A phone screenshot of vlint's broken fixture page"}],
+      "terms": ["kinds of finding", "kinds:", "findings from ", "finding kind"]
+    }
+  }
+}

@@ -10,6 +10,12 @@ vlint is a visual linter that measures rendered web UI in Chromium with controll
 - `bun run test:browser` runs the real CLI against `test/fixtures/site` in a real browser. It needs Chromium for the pinned playwright-core: `node node_modules/playwright-core/cli.js install chromium`. Run it after any change to `src/`. On a shared machine, run it through the machine's scheduler, not alongside other browser work.
 - `cd test/fixtures/site && node ../../../src/cli.ts look broken --at phone` shows what the fixture prints.
 
+## Review finding descriptions
+
+Run `cumulus affected --since origin/main` when you change findings or the phone fixture. The `vlint.findings` claim in `cumulus.json` connects the implementation to the README examples and image description. Use `cumulus explain vlint.findings` for the review procedure and `cumulus candidates` to find unmarked mentions.
+
+After verifying the examples, run `cumulus record vlint.findings supported --evidence "…"` with the command and result. Inspect the output before updating `cumulus.reviews.json`. Redirecting directly into that file erases the previous records before the command reads them. Run `cumulus check` to confirm the review matches the inputs.
+
 ## User journeys
 
 From the repository root, `node src/cli.ts map` lists each goal, starting fixture, action and observable result. Build the site with `bun run site`, then run `node src/cli.ts walk find-the-journey-recipe` in the shared browser lane. Inspect its checkpoint images when reviewing the documentation experience. For another project, put its own fixture and replay command in a root `vlint.journeys.json` and tell agents how to find the map in that project’s instructions.

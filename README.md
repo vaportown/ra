@@ -39,7 +39,8 @@ vlint catches rendered CSS layout bugs—clipped text, overflow, overlap, misali
   <img src=".github/media/vlint-look.png" width="830" alt="A phone screenshot of vlint's broken fixture page with seven numbered problems, beside the sentences vlint printed for them: the page scrolls sideways by 531px, a button's label is cut off by 84px, a long word runs 119px past its box, two lines are drawn over each other, a Pay now button is covered by another element, two tap targets are 18 by 18 pixels, and grey text has 1.9:1 contrast.">
 </picture>
 
-That is `vlint look broken --at phone` on [a fixture page](test/fixtures/site/broken.html) of planted problems. It printed 37 findings, and the picture shows seven. There are 25 kinds:
+<!-- claim[vlint.findings] -->
+The picture shows seven findings from `vlint look broken --at phone` on the [fixture page](test/fixtures/site/broken.html). The list below covers every finding kind in the [reference](docs/findings.md).
 
 - **Layout:**
   - [`page-scroll`](docs/findings.md#page-scroll): the page scrolls sideways.
@@ -57,6 +58,7 @@ That is `vlint look broken --at phone` on [a fixture page](test/fixtures/site/br
 - **Reading and reaching:**
   - [`contrast`](docs/findings.md#contrast): text has too little contrast with what is painted behind it.
   - [`small-target`](docs/findings.md#small-target): tap targets on touch views are small and crowded.
+  - [`combobox`](docs/findings.md#combobox): an expanded combobox hides its choices from assistive technology or points to an unavailable choice.
   - [`no-name`](docs/findings.md#no-name): a control has no accessible name, or an image has no alt text.
 - **Content:**
   - [`image`](docs/findings.md#image): an image did not load, or is stretched.
@@ -502,7 +504,10 @@ Each release on GitHub is immutable, with the packed tarball as its one asset, a
 gh release verify-asset v0.8.0 vaportown-vlint-0.8.0.tgz -R vaportown/vlint
 ```
 
-vlint's browser tests run the CLI against [a fixture site](test/fixtures/site). Each of the 19 kinds of finding has a planted case there or in a test's own pages, 12 of them in `broken.html`, and `tricky.html` must stay clean. In a clone, run `bun install` and then `bun run check`, which runs the type check, the unit tests, and the build. The browser tests, `bun run test:browser`, need the Chromium that the pinned playwright-core installs: `node node_modules/playwright-core/cli.js install chromium`.
+<!-- watch[vlint.findings] -->
+The browser suite runs the CLI against a [fixture site](test/fixtures/site). It checks that vlint reports planted problems in `broken.html` and accepts deliberate layouts in `tricky.html`.
+
+In a clone, run `bun install` and `bun run check` to verify the build, unit tests, and documentation. Install Chromium with `node node_modules/playwright-core/cli.js install chromium`, then run `bun run test:browser`.
 
 To report a false alarm or a problem vlint missed, [open an issue](https://github.com/vaportown/vlint/issues) with the page, or a small copy of it, and what vlint printed.
 

@@ -1,0 +1,8 @@
+{
+  "vlint.findings": {
+    "assessment": "supported",
+    "date": "2026-12-12",
+    "evidence": "The README parity test matches 27 reference kinds, including expect and steps separately. On macOS with Playwright 1.65.0 and Chromium 158.0.8127.18, vlint look broken --at phone --json reproduced all seven pictured examples among 52 findings. All 48 browser tests passed.",
+    "fingerprint": "408ccf52a4cbac82412662bc59e84250aec45b0d71a897ab1d409de6be18409f"
+  }
+}
