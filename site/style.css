@@ -72,6 +72,9 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   background: var(--ground);
   color: var(--ink);
@@ -237,6 +240,7 @@ img {
 /* ---- The footer: the site's pages at the left, the Hraness wordmark at the right, under one hairline. */
 
 .foot {
+  margin-top: auto;
   width: min(100%, var(--measure));
   margin-inline: auto;
   padding-inline: var(--gutter);

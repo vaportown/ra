@@ -28,7 +28,9 @@ function fail(message: string): never {
 if (existsSync(out) && readdirSync(out).length > 0) fail(`${out} is not empty; remove it first`);
 
 const read = (path: string) => readFileSync(join(repo, path), "utf8");
-const render = (markdown: string) => Bun.markdown.html(markdown, { headings: { ids: true } });
+// Cumulus comments describe the next block. Strip rendered markers so examples in code fences survive.
+const render = (markdown: string) =>
+  Bun.markdown.html(markdown, { headings: { ids: true } }).replace(/^<!-- (?:claim|watch)\[[a-z0-9_., -]+\] -->$/gm, "");
 
 // ---- package.json: the address, the version and what the package needs
 
