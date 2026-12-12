@@ -263,7 +263,7 @@ function pinPointerMedia(): Array<[MediaList, string]> {
 }
 
 /**
- * Takes a picture of a touch view in the layout ra measured. While Chromium
+ * Takes a picture of a touch view in the layout vlint measured. While Chromium
  * captures beyond the viewport it turns touch emulation off, so hover and
  * pointer media would match a mouse and the picture would show another layout.
  * The rules that ask are held to what they match now until the picture is taken.
@@ -314,7 +314,7 @@ async function bounded<T>(work: Promise<T>, ms: number, kind: string, message: s
     return await Promise.race([
       work,
       new Promise<never>((_, reject) => {
-        // Node fires a longer timer at once, and the largest timeout with ra's own wait on top is longer.
+        // Node fires a longer timer at once, and the largest timeout with vlint's own wait on top is longer.
         timer = setTimeout(() => reject(new Overdue(kind, message)), Math.min(ms, LONGEST_WAIT));
       }),
     ]);
@@ -340,9 +340,9 @@ function pictured<T>(shot: Promise<T>, wait: number): Promise<T> {
   return bounded(shot, wait + PICTURE_GRACE, "busy", stopped(wait + PICTURE_GRACE, "took a picture of it"));
 }
 
-/** What a look says when the page stopped answering while ra was doing `part`. */
+/** What a look says when the page stopped answering while vlint was doing `part`. */
 function stopped(ms: number, part: string): string {
-  return `The page stopped answering for ${seconds(ms)} while ra ${part}, so the look stopped there.`;
+  return `The page stopped answering for ${seconds(ms)} while vlint ${part}, so the look stopped there.`;
 }
 
 function seconds(ms: number): string {
@@ -525,7 +525,7 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
       for (const request of pending) if (!request.isNavigationRequest()) pending.delete(request);
     });
     // The browser fetches the tab's icon for itself once the page has loaded, and nothing on the page waits
-    // for it, so neither does ra. What the icon's request answers is still judged.
+    // for it, so neither does vlint. What the icon's request answers is still judged.
     const tabIcon = (url: string): Promise<boolean> =>
       page
         .evaluate((url) => {
@@ -609,7 +609,7 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
           await new Promise((done) => setTimeout(done, 40));
         }
         // With scripts off, nothing on the page can change it, and no timer of
-        // ra's would ever fire in it: only the fonts are waited for.
+        // vlint's would ever fire in it: only the fonts are waited for.
         const cap = Math.max(300, Math.min(2500, deadline - performance.now()));
         const still = scripts ? page.evaluate(holdStill, cap) : page.evaluate(fontsLoaded);
         // The wait for stillness takes up to `cap` by design, so it gets that on top of the timeout.
@@ -654,7 +654,7 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
           message = `The page did not load, because a redirect from ${from} took it to ${to}, which has a reply that the browser could not use, since it follows redirects by itself (${reason}). The request finding says more.`;
         } else if (stopped && live && isAppElsewhere(target, origin)) {
           movedTo = last.url();
-          message = `The page did not load, because a redirect from ${from} took it to ${to}, the same site at another address, which ra does not count as the app (${reason}). Look at ${target.origin} instead.`;
+          message = `The page did not load, because a redirect from ${from} took it to ${to}, the same site at another address, which vlint does not count as the app (${reason}). Look at ${target.origin} instead.`;
         } else if (stopped && verdict === "blocked") {
           message = `The page did not load, because a redirect from ${from} took it to ${to}, which its world blocks (${reason}).`;
         } else if (stopped && verdict === "unexpected") {
@@ -782,7 +782,7 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
             page.evaluate(inspectPage, inspectOptions),
             project.timeout + IMAGE_WAIT,
             "busy",
-            `The page stopped answering: ra's checks on it did not finish within ${seconds(project.timeout + IMAGE_WAIT)}, so the look stopped there.`,
+            `The page stopped answering: vlint's checks on it did not finish within ${seconds(project.timeout + IMAGE_WAIT)}, so the look stopped there.`,
           );
           // What the checks found stands even if the page stops answering while it settles.
           observation.title = inspection.title;
@@ -889,7 +889,7 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
             const advice = first.type === "document" && first.url === movedTo ? `Look at ${target.origin} instead.` : fix;
             add(
               "outside",
-              `A redirect from ${from} tried to take ${what} to ${brief(first.url, origin)}${more}. That is the same site at another address, which ra does not count as the app, so it was stopped. ${advice}`,
+              `A redirect from ${from} tried to take ${what} to ${brief(first.url, origin)}${more}. That is the same site at another address, which vlint does not count as the app, so it was stopped. ${advice}`,
             );
             continue;
           }
@@ -915,7 +915,7 @@ export async function observe(options: ObserveOptions): Promise<Observation> {
             : `Allow that address too, or block ${from}.`;
         add(
           "outside",
-          `A redirect from ${from} took ${what} to ${brief(first.url, origin)}${more}, which its world ${blocked ? "blocks" : "does not allow"}, and the request went through, because ${why}, and ra can stop a redirect only by its host. ${fix}`,
+          `A redirect from ${from} took ${what} to ${brief(first.url, origin)}${more}, which its world ${blocked ? "blocks" : "does not allow"}, and the request went through, because ${why}, and vlint can stop a redirect only by its host. ${fix}`,
         );
       } else if (first.type === "document") {
         add("outside", `The page tried to leave for ${brief(first.url, origin)}, which is not in its world. Give ${key} a reply, or list it under allow or block.`);

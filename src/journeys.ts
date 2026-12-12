@@ -10,7 +10,7 @@ import { workDirectory } from "./run.ts";
 interface Step { action: string; expect: string; image?: string }
 interface Journey { title: string; start: string; steps: Step[]; run: string[]; cwd?: string; sources: string[] }
 interface MapFile { version: 1; journeys: Record<string, Journey> }
-const name = "ra.journeys.json";
+const files = ["vlint.journeys.json", "ra.journeys.json"];
 
 function fail(message: string): never { throw new ConfigError(message); }
 function object(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === "object" && !Array.isArray(value); }
@@ -28,8 +28,9 @@ function requirePath(root: string, path: string, label: string, directory = fals
 /** Discovery never imports or executes the project, including its browser config. */
 export function readJourneys(from = process.cwd()): { root: string; file: string; map: MapFile } {
   let root = resolve(from);
-  while (!existsSync(join(root, name))) {
-    if (dirname(root) === root || existsSync(join(root, ".git"))) fail(`No ${name} in this project. Add a journey with its starting fixture, user actions, expected results and a replay command.`);
+  let name: string | undefined;
+  while (!(name = files.find((candidate) => existsSync(join(root, candidate))))) {
+    if (dirname(root) === root || existsSync(join(root, ".git"))) fail(`No vlint.journeys.json or ra.journeys.json in this project. Add a journey with its starting fixture, user actions, expected results and a replay command.`);
     root = dirname(root);
   }
   const file = join(root, name);
@@ -65,7 +66,7 @@ export function describeJourney(id: string, journey: Journey): string {
     lines.push(`  ${index + 1}. ${step.action}`, `     Expect: ${step.expect}`);
     if (step.image) lines.push(`     Image: ${step.image}`);
   });
-  lines.push(`Sources: ${journey.sources.join(", ")}`, `Replay: ra walk ${id}`);
+  lines.push(`Sources: ${journey.sources.join(", ")}`, `Replay: vlint walk ${id}`);
   return lines.join("\n");
 }
 
@@ -79,7 +80,7 @@ export function stopWalk(signal: NodeJS.Signals): void {
 }
 
 export async function journeyCommand(command: "map" | "walk", names: string[], json: boolean): Promise<number> {
-  if (names.length > 1 || (command === "walk" && names.length !== 1)) fail(`Usage: ra ${command} ${command === "map" ? "[journey]" : "<journey>"}`);
+  if (names.length > 1 || (command === "walk" && names.length !== 1)) fail(`Usage: vlint ${command} ${command === "map" ? "[journey]" : "<journey>"}`);
   const project = readJourneys();
   const id = names[0];
   const journey = id !== undefined && Object.hasOwn(project.map.journeys, id) ? project.map.journeys[id] : undefined;
@@ -92,11 +93,11 @@ export async function journeyCommand(command: "map" | "walk", names: string[], j
   }
   if (!journey || !id) fail("Choose a journey to replay.");
   const output = mkdtempSync(join(workDirectory(project, "walks"), id + "-"));
-  const args = journey.run[0] === "ra" ? [process.execPath, process.argv[1]!, ...journey.run.slice(1)] : journey.run;
+  const args = journey.run[0] === "vlint" || journey.run[0] === "ra" ? [process.execPath, process.argv[1]!, ...journey.run.slice(1)] : journey.run;
   if (!json) console.log(describeJourney(id, journey));
   const log = openSync(join(output, "replay.log"), "wx");
   const child = spawn(args[0]!, args.slice(1), {
-    cwd: resolve(project.root, journey.cwd ?? "."), env: { ...process.env, RA_WALK_DIR: output },
+    cwd: resolve(project.root, journey.cwd ?? "."), env: { ...process.env, VLINT_WALK_DIR: output, RA_WALK_DIR: output },
     detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"],
   });
   active = child;

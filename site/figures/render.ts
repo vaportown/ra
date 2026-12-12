@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 // Renders the README's flow diagram (site/figures/flow.html, light and dark at 2x) and the OpenGraph share card
-// (site/figures/social.html, 1280x640 at 2x), with ra's own browser launch. Run it after changing a figure:
+// (site/figures/social.html, 1280x640 at 2x), with vlint's own browser launch. Run it after changing a figure:
 // `bun run figures`, in the machine's browser lane if it has one.
 // `node site/figures/render.ts <folder>` writes the pictures to that folder instead, to compare them first.
 import { mkdirSync } from "node:fs";
@@ -20,8 +20,8 @@ const owned = await openBrowser({ from: repo, handleSignals: true });
 console.log(`browser: Chromium ${owned.receipt.version}, playwright-core ${owned.receipt.playwright}, ${owned.receipt.executable}`);
 try {
   for (const [theme, file] of [
-    ["light", "ra-flow.png"],
-    ["dark", "ra-flow-dark.png"],
+    ["light", "vlint-flow.png"],
+    ["dark", "vlint-flow-dark.png"],
   ] as const) {
     const context = await owned.browser.newContext({ viewport: { width: 830, height: 700 }, deviceScaleFactor: 2 });
     const page = await context.newPage();

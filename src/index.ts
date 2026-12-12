@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * ra as a library. Most projects only need `defineConfig`; the rest is for
- * scripts that drive a browser themselves and want ra's launch policy, closed
+ * vlint as a library. Most projects only need `defineConfig`; the rest is for
+ * scripts that drive a browser themselves and want vlint's launch policy, closed
  * world or looks without the command.
  */
 export { defineConfig, loadProject, readConfig, resolveView, ConfigError } from "./config.ts";

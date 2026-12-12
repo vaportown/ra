@@ -86,7 +86,7 @@ jobs:
           out="$RUNNER_TEMP/pack"
           mkdir "$out"
           npm pack --ignore-scripts --pack-destination "$out"
-          tarball="hraness-ra-${GITHUB_REF_NAME#v}.tgz"
+          tarball="vaportown-vlint-${GITHUB_REF_NAME#v}.tgz"
           if [[ "$(ls "$out")" != "$tarball" ]]; then
             echo "::error::Expected exactly $tarball, found: $(ls "$out")"
             exit 1
@@ -107,11 +107,12 @@ jobs:
           npm init -y >/dev/null
           npm pkg set type=module
           npm install --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP/pack/$TARBALL" "playwright-core@$playwright"
+          test "$(npx --no-install vlint --version)" = "${GITHUB_REF_NAME#v}"
           test "$(npx --no-install ra --version)" = "${GITHUB_REF_NAME#v}"
-          sed -i 's|"../../../src/index.ts"|"@hraness/ra"|' site/ra.config.ts
+          sed -i 's|"../../../src/index.ts"|"@vaportown/vlint"|' site/vlint.config.ts
           cd site
           status=0
-          npx --no-install ra check home tricky outage || status=$?
+          npx --no-install vlint check home tricky outage || status=$?
           test "$status" -eq 0
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -248,7 +249,7 @@ jobs:
             --draft \
             --verify-tag \
             --generate-notes \
-            --title "ra $GITHUB_REF_NAME"
+            --title "vlint $GITHUB_REF_NAME"
           uploaded="$RUNNER_TEMP/uploaded"
           mkdir "$uploaded"
           gh release download "$GITHUB_REF_NAME" --pattern "$TARBALL" --dir "$uploaded"

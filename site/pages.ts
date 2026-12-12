@@ -35,9 +35,9 @@ export const groups: { label: string; pages: Page[] }[] = [
   {
     label: "Reference",
     pages: [
-      { slug: "reference", readme: "reference", searchTitle: "CLI commands and ra.config.ts reference" },
+      { slug: "reference", readme: "reference", searchTitle: "CLI commands and vlint.config.ts reference" },
       { slug: "findings", file: "docs/findings.md" },
-      { slug: "skill", file: "skills/ra/SKILL.md" },
+      { slug: "skill", file: "skills/vlint/SKILL.md" },
     ],
   },
   {

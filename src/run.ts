@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * One run of ra: the app answering, its upstream stand-ins, and one owned
+ * One run of vlint: the app answering, its upstream stand-ins, and one owned
  * browser, opened together and closed together.
  */
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { startApp, type RunningApp } from "./app.ts";
 import { openBrowser, type BrowserReceipt, type OwnedBrowser } from "./browser.ts";
 import type { Accept, Project, State, View } from "./config.ts";
@@ -67,7 +67,7 @@ const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]", "0.0.0.0"]);
 const open = new Set<() => Promise<void>>();
 
 /**
- * Closes every session still open, such as when ra is interrupted, and
+ * Closes every session still open, such as when vlint is interrupted, and
  * resolves once everything they started has stopped. A session that is still
  * opening finishes the step under way first.
  */
@@ -76,12 +76,14 @@ export async function closeSessions(): Promise<void> {
 }
 
 /**
- * The directory ra keeps its pictures and snapshots in: `.ra` next to the
+ * The directory vlint keeps its pictures and snapshots in: `.vlint` next to the
  * config, or a temporary directory when there is no config. It ignores
  * itself, so nothing in it is committed.
  */
 export function workDirectory(project: Pick<Project, "root" | "file">, name: string): string {
-  const base = project.file === null ? join(tmpdir(), "ra") : join(project.root, ".ra");
+  // Legacy projects keep their snapshot baselines and CI artifact paths.
+  const legacy = project.file !== null && /^ra\.(?:config\.|journeys\.json$)/.test(basename(project.file));
+  const base = project.file === null ? join(tmpdir(), "vlint") : join(project.root, legacy ? ".ra" : ".vlint");
   if (!existsSync(join(base, ".gitignore"))) {
     mkdirSync(base, { recursive: true });
     writeFileSync(join(base, ".gitignore"), "*\n");
@@ -126,7 +128,7 @@ export async function openSession(project: Project, options: SessionOptions = {}
 
   try {
     if (names.length > 0 && external) {
-      notes.push(`ra did not start this app, so its upstream stand-ins (${names.join(", ")}) are not in use; the app's server talks to whatever it is configured for.`);
+      notes.push(`vlint did not start this app, so its upstream stand-ins (${names.join(", ")}) are not in use; the app's server talks to whatever it is configured for.`);
     } else if (names.length > 0) {
       upstreams = await startUpstreams(names);
       closedWhileOpening();

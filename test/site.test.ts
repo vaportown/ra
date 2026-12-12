@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { after, describe, test } from "node:test";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const out = mkdtempSync(join(tmpdir(), "ra-site-"));
+const out = mkdtempSync(join(tmpdir(), "vlint-site-"));
 after(() => rmSync(out, { recursive: true, force: true }));
 
 // The build reads Markdown with Bun, so Bun runs it; the checks here run in Node like the other tests.
@@ -170,13 +170,13 @@ describe("site", () => {
     for (const file of ["llms-full.txt", "404.html"]) assert.ok(existsSync(join(out, file)), `${file} should be built`);
   });
 
-  test("text set in capitals never holds the name ra, which is always written in lower case", () => {
+  test("text set in capitals never holds the name vlint, which is always written in lower case", () => {
     const capitals = /<(\w+)\b[^>]*\sclass="(?:[^"]*\s)?(?:label|key-label|key|flow-kicker)(?:\s[^"]*)?"[^>]*>([\s\S]*?)<\/\1>/g;
     let checked = 0;
     for (const [file, html] of pages) {
       for (const [, , inner] of html.matchAll(capitals)) {
         checked++;
-        assert.doesNotMatch(plain(inner!), /\bra\b/i, `${name(file)}: “${plain(inner!)}” would show in capitals`);
+        assert.doesNotMatch(plain(inner!), /\bvlint\b/i, `${name(file)}: “${plain(inner!)}” would show in capitals`);
       }
     }
     assert.ok(checked > 100, `only ${checked} pieces of text in capitals were checked`);

@@ -1,19 +1,19 @@
-# ra
+# vlint
 
 **Visual linter for coding agents**
 
-[![Docs](https://img.shields.io/badge/docs-vapor.town%2Fra-111827)](https://vapor.town/ra/)
-[![Release](https://img.shields.io/github/v/release/vaportown/ra?label=release)](https://github.com/vaportown/ra/releases/latest)
-[![CI](https://github.com/vaportown/ra/actions/workflows/ci.yml/badge.svg)](https://github.com/vaportown/ra/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-vapor.town%2Fvlint-111827)](https://vapor.town/vlint/)
+[![Release](https://img.shields.io/github/v/release/vaportown/vlint?label=release)](https://github.com/vaportown/vlint/releases/latest)
+[![CI](https://github.com/vaportown/vlint/actions/workflows/ci.yml/badge.svg)](https://github.com/vaportown/vlint/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-ra is an open-source visual linter for web UI: it measures rendered layout and painted contrast in Chromium without baseline screenshots. For native apps, `ra walk` runs your project’s UI tests and keeps their screenshots and logs.
+vlint is an open-source visual linter for web UI: it measures rendered layout and painted contrast in Chromium without baseline screenshots. For native apps, `vlint walk` runs your project’s UI tests and keeps their screenshots and logs.
 
-Read the full guides, findings reference, and agent docs at **[vapor.town/ra](https://vapor.town/ra/)**.
+Read the full guides, findings reference, and agent docs at **[vapor.town/vlint](https://vapor.town/vlint/)**.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/media/ra-flow-dark.png">
-  <img src=".github/media/ra-flow.png" width="830" alt="How ra lints a web page. Your web app runs in Chromium at each screen size you list. Its requests go to the world, the mocking half, where the replies you write answer and anything else is stopped. What the app drew goes to the look, the visual linter, which measures layout and contrast with no AI model. Your agent reads one sentence per problem, such as: “Subscribe to updates” is cut off on the right by its own box (84px hidden).">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/media/vlint-flow-dark.png">
+  <img src=".github/media/vlint-flow.png" width="830" alt="How vlint lints a web page. Your web app runs in Chromium at each screen size you list. Its requests go to the world, the mocking half, where the replies you write answer and anything else is stopped. What the app drew goes to the look, the visual linter, which measures layout and contrast with no AI model. Your agent reads one sentence per problem, such as: “Subscribe to updates” is cut off on the right by its own box (84px hidden).">
 </picture>
 
 ## Start
@@ -21,25 +21,25 @@ Read the full guides, findings reference, and agent docs at **[vapor.town/ra](ht
 Lint a live page of your running web app in Chromium with one command and zero configuration. You’ll need Node 22.18 or later on macOS or Linux and a Playwright Chromium install.
 
 ```sh
-npm install -D https://github.com/vaportown/ra/releases/download/v0.7.0/hraness-ra-0.7.0.tgz playwright-core
+npm install -D https://github.com/vaportown/vlint/releases/download/v0.8.0/vaportown-vlint-0.8.0.tgz playwright-core
 npx playwright-core install chromium
-npx ra look http://127.0.0.1:3000/ --at phone
+npx vlint look http://127.0.0.1:3000/ --at phone
 ```
 
 If your project already has `playwright` or `@playwright/test`, leave `playwright-core` out and install the browser with `npx playwright install chromium`.
 
-That first look needs no config. It prints the findings, an outline of the page, a sketch of its layout, and where it saved two pictures. [Name your app’s states](#setting-up) to check them together with `ra check`, or [map a user journey](#replay-web-and-native-user-journeys) to review a task from start to finish. [Install the skill](#for-coding-agents) to give your coding agent the same workflow.
+That first look needs no config. It prints the findings, an outline of the page, a sketch of its layout, and where it saved two pictures. [Name your app’s states](#setting-up) to check them together with `vlint check`, or [map a user journey](#replay-web-and-native-user-journeys) to review a task from start to finish. [Install the skill](#for-coding-agents) to give your coding agent the same workflow.
 
 ## What it finds
 
-ra catches rendered CSS layout bugs—clipped text, overflow, overlap, misaligned icons, uneven gutters, full-bleed edge slivers, covered buttons and sideways scrolling—plus low WCAG contrast and missing accessible names. Each finding names the DOM element and gives the exact pixel or contrast measurement when it can.
+vlint catches rendered CSS layout bugs—clipped text, overflow, overlap, misaligned icons, uneven gutters, full-bleed edge slivers, covered buttons and sideways scrolling—plus low WCAG contrast and missing accessible names. Each finding names the DOM element and gives the exact pixel or contrast measurement when it can.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/media/ra-look-dark.png">
-  <img src=".github/media/ra-look.png" width="830" alt="A phone screenshot of ra's broken fixture page with seven numbered problems, beside the sentences ra printed for them: the page scrolls sideways by 531px, a button's label is cut off by 84px, a long word runs 119px past its box, two lines are drawn over each other, a Pay now button is covered by another element, two tap targets are 18 by 18 pixels, and grey text has 1.9:1 contrast.">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/media/vlint-look-dark.png">
+  <img src=".github/media/vlint-look.png" width="830" alt="A phone screenshot of vlint's broken fixture page with seven numbered problems, beside the sentences vlint printed for them: the page scrolls sideways by 531px, a button's label is cut off by 84px, a long word runs 119px past its box, two lines are drawn over each other, a Pay now button is covered by another element, two tap targets are 18 by 18 pixels, and grey text has 1.9:1 contrast.">
 </picture>
 
-That is `ra look broken --at phone` on [a fixture page](test/fixtures/site/broken.html) of planted problems. It printed 37 findings, and the picture shows seven. There are 25 kinds:
+That is `vlint look broken --at phone` on [a fixture page](test/fixtures/site/broken.html) of planted problems. It printed 37 findings, and the picture shows seven. There are 25 kinds:
 
 - **Layout:**
   - [`page-scroll`](docs/findings.md#page-scroll): the page scrolls sideways.
@@ -71,15 +71,15 @@ That is `ra look broken --at phone` on [a fixture page](test/fixtures/site/broke
   - [`busy`](docs/findings.md#busy): the page never went quiet.
   - [`expect` and `steps`](docs/findings.md#expect-and-steps): your own checks or steps failed.
 
-A false alarm sends an agent to change a page that was right, so ra counts one as a bug. Its twin fixture, [`tricky.html`](test/fixtures/site/tricky.html), holds 14 sections of things that only look wrong, such as deliberate ellipses, line clamps, scrolling strips, off-screen drawers, and screen-reader-only text. ra's tests fail if it reports anything there, at desktop or phone size, in dark mode, with scripts off, or after a jump down the page. [docs/findings.md](docs/findings.md) says how each kind is decided, what it deliberately leaves alone, and how to accept one.
+A false alarm sends an agent to change a page that was right, so vlint counts one as a bug. Its twin fixture, [`tricky.html`](test/fixtures/site/tricky.html), holds 14 sections of things that only look wrong, such as deliberate ellipses, line clamps, scrolling strips, off-screen drawers, and screen-reader-only text. vlint's tests fail if it reports anything there, at desktop or phone size, in dark mode, with scripts off, or after a jump down the page. [docs/findings.md](docs/findings.md) says how each kind is decided, what it deliberately leaves alone, and how to accept one.
 
 ## How it works
 
-ra renders your real web app in headless Chromium inside a closed network fixture and measures DOM geometry, hit targets and painted pixels directly. You can give each test state its own fixtures for network replies, server upstreams, storage, cookies and time, and the browser reports requests that the fixture rules leave unanswered.
+vlint renders your real web app in headless Chromium inside a closed network fixture and measures DOM geometry, hit targets and painted pixels directly. You can give each test state its own fixtures for network replies, server upstreams, storage, cookies and time, and the browser reports requests that the fixture rules leave unanswered.
 
 ### The world: the mocking half
 
-The world is everything outside your app, and you describe it in `ra.config.ts`. It decides what each request gets, in this order:
+The world is everything outside your app, and you describe it in `vlint.config.ts`. It decides what each request gets, in this order:
 
 1. **A reply you wrote** (`replies`) answers in the server's place.
 2. **A host you block** (`block`), such as analytics, is dropped quietly.
@@ -89,33 +89,33 @@ The world is everything outside your app, and you describe it in `ra.config.ts`.
 
 The broken fixture page makes seven requests. The app answers five, and the two to `api.example.com` and `analytics.example.com`, which nothing in its world answers, are stopped and reported.
 
-Beneath those rules the browser itself is closed, so what routing never sees, such as a redirect hop, an IP address, or a WebRTC connection, is stopped too ([the browser](#the-browser) says how). `ra doctor` tries four ways out, and each must be stopped. The world stays closed when ra looks at a deployment, too.
+Beneath those rules the browser itself is closed, so what routing never sees, such as a redirect hop, an IP address, or a WebRTC connection, is stopped too ([the browser](#the-browser) says how). `vlint doctor` tries four ways out, and each must be stopped. The world stays closed when vlint looks at a deployment, too.
 
-A **state** is a URL into a world: a path, plus the replies, storage, cookies, and clock that go with it, and optional steps. You name each state once, such as an empty inbox, a failed payment, or a name 80 characters long, and ra looks at it through every **view** you list, such as desktop, a phone, and dark mode. Stand-in servers (`upstreams`) answer what your app's *server* calls.
+A **state** is a URL into a world: a path, plus the replies, storage, cookies, and clock that go with it, and optional steps. You name each state once, such as an empty inbox, a failed payment, or a name 80 characters long, and vlint looks at it through every **view** you list, such as desktop, a phone, and dark mode. Stand-in servers (`upstreams`) answer what your app's *server* calls.
 
 ### The look: the visual linter
 
 The look reads the rendered page five ways, and no AI model takes part in any of them:
 
-| Reading | How ra takes it | What it finds |
+| Reading | How vlint takes it | What it finds |
 | --- | --- | --- |
 | Boxes | The layout engine's own rectangles for each element and each line of text, set against the screen, the boxes that clip them, each other, and each image's own size. | `page-scroll`, `cut-off`, `spill`, `overlap`, `off-center`, `uneven-gutter`, `edge-sliver`, `band-alignment`, `floating-footer`, `detached-heading`, `small-target`, `image`, `blank` |
-| What is on top | The element the browser reports on top at the centre of each control and above floating sticky bars, tested as ra scrolls down the page in half-screen steps, up to 40 screens. | `covered`, `sticky-gap` |
+| What is on top | The element the browser reports on top at the centre of each control and above floating sticky bars, tested as vlint scrolls down the page in half-screen steps, up to 40 screens. | `covered`, `sticky-gap` |
 | Two pictures | The page as it is, and the page with every glyph made transparent, which shows the true background under each line of text, whatever painted it: a gradient, a photo, an overlay, or a blend. | `contrast` |
-| Roles, names, and the document | Each control's role and accessible name, which ra also prints as the outline, and the page's title, viewport, and response status. | `no-name`, `document`, `error-overlay` |
+| Roles, names, and the document | Each control's role and accessible name, which vlint also prints as the outline, and the page's title, viewport, and response status. | `no-name`, `document`, `error-overlay` |
 | The console and the network | Every error logged and every request made, until the network has been quiet for 200 ms or 5 seconds have passed. | `console`, `request`, `outside`, `load`, `busy` |
 
 Your own checks add the last two kinds, `expect` and `steps`.
 
-What comes out is text first, with two pictures for when the words leave a doubt. `ra check` takes the same look at every state through every view, and exits 1 when anything is wrong.
+What comes out is text first, with two pictures for when the words leave a doubt. `vlint check` takes the same look at every state through every view, and exits 1 when anything is wrong.
 
 ## How it compares
 
-Unlike screenshot diff tools or vision models, ra is a deterministic visual linter that checks rendered layout geometry and painted contrast on the first run. Each browser state can also define its own network replies, server upstreams, storage, cookies and clock, so a coding agent can open empty, error or overflow states on demand and replay full user journeys.
+Unlike screenshot diff tools or vision models, vlint is a deterministic visual linter that checks rendered layout geometry and painted contrast on the first run. Each browser state can also define its own network replies, server upstreams, storage, cookies and clock, so a coding agent can open empty, error or overflow states on demand and replay full user journeys.
 
 | Tool | What it checks |
 | --- | --- |
-| **ra** | Lints rendered overflow, clipping, vertical alignment, covered controls and painted WCAG contrast with no baselines. Reproduces named states in a closed network fixture and replays web or native journeys. |
+| **vlint** | Lints rendered overflow, clipping, vertical alignment, covered controls and painted WCAG contrast with no baselines. Reproduces named states in a closed network fixture and replays web or native journeys. |
 | **Vision LLMs on screenshots** | Judge visual hierarchy, aesthetics and copy tone, while missing exact contrast ratios, subtle alignment drift and off-screen collisions. |
 | [Playwright CLI](https://github.com/microsoft/playwright-cli) and [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Drive the browser interactively, inspect accessibility trees and capture screenshots. |
 | [Playwright screenshot comparisons](https://playwright.dev/docs/test-snapshots) and [Chromatic](https://www.chromatic.com/docs/visual-tests/) | Flag pixel changes between a new screenshot and an approved baseline image. |
@@ -124,25 +124,25 @@ Unlike screenshot diff tools or vision models, ra is a deterministic visual lint
 
 ### Why not send screenshots to a vision model?
 
-Vision models are good at layout feel and weak at fine-grained pixel geometry. In [UI-Lens](https://openaccess.thecvf.com/content/CVPR2026/papers/Xiang_UI-Lens_Assessing_General_MLLMs_Potential_to_Automate_UI_Display_Quality_CVPR_2026_paper.pdf) (CVPR 2026), nine multimodal models evaluated on commercial app screens averaged 50.04% accuracy on text overflow (where a coin flip scores 50%) and 54.14% on container overlap. Screenshots also crop sideways overflow, downscale tall pages before vision tokenization, cannot tell whether a sticky bar covers a button mid-scroll, and vary across runs. ra measures layout boxes and painted pixels directly in Chromium, and saves screenshots for the design calls that need an eye.
+Vision models are good at layout feel and weak at fine-grained pixel geometry. In [UI-Lens](https://openaccess.thecvf.com/content/CVPR2026/papers/Xiang_UI-Lens_Assessing_General_MLLMs_Potential_to_Automate_UI_Display_Quality_CVPR_2026_paper.pdf) (CVPR 2026), nine multimodal models evaluated on commercial app screens averaged 50.04% accuracy on text overflow (where a coin flip scores 50%) and 54.14% on container overlap. Screenshots also crop sideways overflow, downscale tall pages before vision tokenization, cannot tell whether a sticky bar covers a button mid-scroll, and vary across runs. vlint measures layout boxes and painted pixels directly in Chromium, and saves screenshots for the design calls that need an eye.
 
-### Does ra need baseline screenshots?
+### Does vlint need baseline screenshots?
 
-No. Visual regression tools (`toHaveScreenshot`, Percy, Chromatic) diff new pixels against an approved baseline: they break across macOS and Linux font rasterization and cannot tell whether a brand-new screen is broken on its first run. `ra check` lints the current render against layout and WCAG rules with zero baselines to store or approve. During a local CSS or design-token refactor, `ra snap` and `ra diff` report in words which elements moved, resized, appeared or vanished, and journey walks save checkpoint screenshots for review.
+No. Visual regression tools (`toHaveScreenshot`, Percy, Chromatic) diff new pixels against an approved baseline: they break across macOS and Linux font rasterization and cannot tell whether a brand-new screen is broken on its first run. `vlint check` lints the current render against layout and WCAG rules with zero baselines to store or approve. During a local CSS or design-token refactor, `vlint snap` and `vlint diff` report in words which elements moved, resized, appeared or vanished, and journey walks save checkpoint screenshots for review.
 
-### How does ra fit with Playwright, axe-core and renderlint?
+### How does vlint fit with Playwright, axe-core and renderlint?
 
-Run them together where each is strongest. Use Playwright CLI or Playwright MCP to explore a new path interactively, `axe-core` for broad ARIA and semantic accessibility rules (where CSS contrast checks skip gradients and background photos that ra measures from painted pixels), and ra for deterministic visual linting, closed-world state fixtures and user journey replays. [renderlint](https://github.com/ngocanhnckh/renderlint) shares ra's rendered-DOM premise and adds width sweeps and copy-length stress passes; ra pairs rendered linting with per-state network and SSR upstream mocks, a fail-closed network sandbox (`outside`), structural `snap` and `diff`, and web or native `ra walk` replays.
+Run them together where each is strongest. Use Playwright CLI or Playwright MCP to explore a new path interactively, `axe-core` for broad ARIA and semantic accessibility rules (where CSS contrast checks skip gradients and background photos that vlint measures from painted pixels), and vlint for deterministic visual linting, closed-world state fixtures and user journey replays. [renderlint](https://github.com/ngocanhnckh/renderlint) shares vlint's rendered-DOM premise and adds width sweeps and copy-length stress passes; vlint pairs rendered linting with per-state network and SSR upstream mocks, a fail-closed network sandbox (`outside`), structural `snap` and `diff`, and web or native `vlint walk` replays.
 
 ## Replay web and native user journeys
 
-Put `ra.journeys.json` in your project to give an agent a design map of key user flows and one command (`ra walk <journey>`) to replay each one. Each journey lists the user's goal, starting fixture, ordered actions, expected results, checkpoint screenshots, and source files—running `ra check` for web flows or your platform's own UI tests (such as Swift tests on macOS) for native apps.
+Put `vlint.journeys.json` in your project to give an agent a design map of key user flows and one command (`vlint walk <journey>`) to replay each one. Each journey lists the user's goal, starting fixture, ordered actions, expected results, checkpoint screenshots, and source files—running `vlint check` for web flows or your platform's own UI tests (such as Swift tests on macOS) for native apps.
 
-### Can ra test a native app?
+### Can vlint test a native app?
 
-Yes. On macOS, for example, `ra walk` can run a Swift test on a Mac. The Swift test opens the native window, drives the controls, checks the result and captures screenshots. ra starts that test, checks its exit status and the declared images, then keeps the screenshots and test log. The native test owns the assertions. Use the screenshots to review what the user sees.
+Yes. On macOS, for example, `vlint walk` can run a Swift test on a Mac. The Swift test opens the native window, drives the controls, checks the result and captures screenshots. vlint starts that test, checks its exit status and the declared images, then keeps the screenshots and test log. The native test owns the assertions. Use the screenshots to review what the user sees.
 
-A web journey can use `ra check` as its runner. Chromium renders the page and ra also measures layout and contrast.
+A web journey can use `vlint check` as its runner. Chromium renders the page and vlint also measures layout and contrast.
 
 ### Try a working walkthrough
 
@@ -161,22 +161,22 @@ Open the checkpoint images in order. `walk.json` records the steps and outcome, 
 
 Use a visual linter when correctness depends on real browser rendering—font metrics, the CSS cascade, responsive reflow, stacking order and dark-mode contrast. Each browser look loads the real page and waits for it to settle.
 
-**Use ra when:**
+**Use vlint when:**
 
 - **The question is “what does a person see here?”** For example, whether this fits at 320px, whether dark mode keeps the text readable, whether anything covers the button, and whether the long name spills out of its card. Only the layout engine knows, because the answer depends on the fonts, the cascade, and the width of the screen.
 - **The state is expensive to reach by hand.** Examples are an empty inbox, a failed payment, a 3,000-row table, an upstream returning 500, a name 80 characters long, or a clock just before midnight. You name each one once as a URL plus a fake world, and from then on one command reaches it.
-- **A change has a visual blast radius.** Examples are a CSS refactor, a design-token change, or a dependency bump. Run `ra snap`, make the change, then run `ra diff`. It tells you which elements moved, resized, appeared, or vanished, which outline lines changed, and which findings are new.
+- **A change has a visual blast radius.** Examples are a CSS refactor, a design-token change, or a dependency bump. Run `vlint snap`, make the change, then run `vlint diff`. It tells you which elements moved, resized, appeared, or vanished, which outline lines changed, and which findings are new.
 - **An agent is changing UI.** The agent can investigate precise findings, then open the screenshots to review the design.
 - **A fix spans several steps.** Use a named journey to verify where a form, editor or recovery flow first departs from the expected result.
 
-**Do not use ra for:**
+**Do not use vlint for:**
 
 - **Logic.** If it can be tested without a browser, test it without one.
-- **Restating the implementation.** Asserting `toHaveCSS("color", "rgb(…)")` or a class name proves that you wrote what you wrote. ra asks what a person would ask instead: whether the text can be read, whether the control can be reached, and whether it fits.
-- **Proving a live system works.** ra closes the world on purpose. Smoke tests and monitoring against real services do that job. `ra check --url https://…` against a deployment checks what the deployment *shows*, and the outside world stays closed even then.
-- **Pixel baselines in CI, or coverage ledgers.** Rendering varies from host to host, so a baseline holds only where it was made ([design decisions](#design-decisions)). Snapshots in ra live on your machine for the length of one change. CI runs `ra check`, which has no baselines.
-- **Cross-browser matrices.** ra drives Chromium only. Use Playwright Test when WebKit- or Firefox-specific behaviour matters.
-- **A full accessibility audit.** ra reports what a person would trip over: unnamed controls, missing alt text, low painted contrast, and small tap targets. Run axe or a manual audit for the rest.
+- **Restating the implementation.** Asserting `toHaveCSS("color", "rgb(…)")` or a class name proves that you wrote what you wrote. vlint asks what a person would ask instead: whether the text can be read, whether the control can be reached, and whether it fits.
+- **Proving a live system works.** vlint closes the world on purpose. Smoke tests and monitoring against real services do that job. `vlint check --url https://…` against a deployment checks what the deployment *shows*, and the outside world stays closed even then.
+- **Pixel baselines in CI, or coverage ledgers.** Rendering varies from host to host, so a baseline holds only where it was made ([design decisions](#design-decisions)). Snapshots in vlint live on your machine for the length of one change. CI runs `vlint check`, which has no baselines.
+- **Cross-browser matrices.** vlint drives Chromium only. Use Playwright Test when WebKit- or Firefox-specific behaviour matters.
+- **A full accessibility audit.** vlint reports what a person would trip over: unnamed controls, missing alt text, low painted contrast, and small tap targets. Run axe or a manual audit for the rest.
 
 ### Limits
 
@@ -184,36 +184,36 @@ Use a visual linter when correctness depends on real browser rendering—font me
 - It is not a full accessibility audit.
 - Placeholder text is not checked for contrast yet.
 - Contrast is read from painted pixels, so text close to a threshold can pass under one system's font rendering and fall short under another's.
-- Pictures and contrast cover at most the first 12,000px of a page. ra says so when a page is taller.
-- When a page scrolls inside an element rather than as a whole, its pictures show that element's first screen, and ra says so.
+- Pictures and contrast cover at most the first 12,000px of a page. vlint says so when a page is taller.
+- When a page scrolls inside an element rather than as a whole, its pictures show that element's first screen, and vlint says so.
 
 ## For coding agents
 
-The bundled ra skill teaches Claude Code, Cursor, Codex and other coding agents how to lint rendered web UI, inspect layout findings in compact text, and replay user journeys. Copy [`skills/ra/SKILL.md`](skills/ra/SKILL.md) and its directory to where your agent reads skills. For example, Claude Code reads project skills from `.claude/skills/`.
+The bundled vlint skill teaches Claude Code, Cursor, Codex and other coding agents how to lint rendered web UI, inspect layout findings in compact text, and replay user journeys. Copy [`skills/vlint/SKILL.md`](skills/vlint/SKILL.md) and its directory to where your agent reads skills. For example, Claude Code reads project skills from `.claude/skills/`.
 
 ```sh
 mkdir -p .claude/skills
-cp -R node_modules/@hraness/ra/skills/ra .claude/skills/
+cp -R node_modules/@vaportown/vlint/skills/vlint .claude/skills/
 ```
 
-When a project has `ra.journeys.json`, start with `ra map`. Choose the goal a person wants to achieve and run `ra walk <journey>`. Each walk gives you the ordered actions, their expected results, the runner output and any checkpoint images. Compare those images in order when reviewing the design. A native project can run its own test harness with the same two commands. To add the first journey to a project, follow [Map and replay a user journey](docs/recipes.md#map-and-replay-a-user-journey).
+When a project has `vlint.journeys.json`, start with `vlint map`. Choose the goal a person wants to achieve and run `vlint walk <journey>`. Each walk gives you the ordered actions, their expected results, the runner output and any checkpoint images. Compare those images in order when reviewing the design. A native project can run its own test harness with the same two commands. To add the first journey to a project, follow [Map and replay a user journey](docs/recipes.md#map-and-replay-a-user-journey).
 
 For browser states:
 
-1. Run `ra look <state> --at phone`, read the findings and the outline, and fix what is wrong.
-2. Run `ra look` again to confirm. Run `ra check` before handing off.
-3. For a change with a wide reach, run `ra snap` first and `ra diff` afterwards.
-4. Open a picture only when the words leave a doubt, such as how a gradient looks. Every look writes `.ra/look/<state>.<view>.png` (the first screen) and `.full.png` (the whole page).
+1. Run `vlint look <state> --at phone`, read the findings and the outline, and fix what is wrong.
+2. Run `vlint look` again to confirm. Run `vlint check` before handing off.
+3. For a change with a wide reach, run `vlint snap` first and `vlint diff` afterwards.
+4. Open a picture only when the words leave a doubt, such as how a gradient looks. Every look writes `.vlint/look/<state>.<view>.png` (the first screen) and `.full.png` (the whole page).
 
-A look is short, and it is text the agent can act on. On ra's fixture site, a page with nothing wrong prints 52 lines, about 500 tokens at four characters a token: “no findings”, an outline whose lines map onto `getByRole`, a sketch of the layout, and where the pictures are. The broken page at phone prints 123 lines, about 1,900 tokens, for 37 findings. A picture of that whole page, 921×2523, would cost up to 3,003 tokens under [Claude's formula](https://platform.claude.com/docs/en/build-with-claude/vision) of one token for each 28×28-pixel patch.
+A look is short, and it is text the agent can act on. On vlint's fixture site, a page with nothing wrong prints 52 lines, about 500 tokens at four characters a token: “no findings”, an outline whose lines map onto `getByRole`, a sketch of the layout, and where the pictures are. The broken page at phone prints 123 lines, about 1,900 tokens, for 37 findings. A picture of that whole page, 921×2523, would cost up to 3,003 tokens under [Claude's formula](https://platform.claude.com/docs/en/build-with-claude/vision) of one token for each 28×28-pixel patch.
 
-When one faint colour is used in many places, a look names the first ten texts and counts the rest. On one public page, 235 of 237 findings were the same grey at 3.5:1: listing every one took 532 lines, and naming ten takes 83 ([#11](https://github.com/vaportown/ra/pull/11)).
+When one faint colour is used in many places, a look names the first ten texts and counts the rest. On one public page, 235 of 237 findings were the same grey at 3.5:1: listing every one took 532 lines, and naming ten takes 83 ([#11](https://github.com/vaportown/vlint/pull/11)).
 
 <details>
 <summary>A look at a page with nothing wrong, trimmed</summary>
 
 ```
-$ npx ra look home --at desktop
+$ npx vlint look home --at desktop
 home at desktop (1440×900)
 http://127.0.0.1:57437/ — 200 — "Fixture — Home"
 page 1440×1237, 3 requests, 1.1s
@@ -229,7 +229,7 @@ outline
       link "App" → /app
   main
     heading "A page with nothing wrong" [level=1]
-    paragraph: This page is the control. Whatever ra reports here is a false alarm, at any width and in either colour scheme.
+    paragraph: This page is the control. Whatever vlint reports here is a false alarm, at any width and in either colour scheme.
     link "Open the app" → /app
     …
     heading "A form" [level=2]
@@ -247,32 +247,40 @@ layout
   footer                            1440×145 at 0,1092  3 items in nav, 3 across
     nav "Footer"                    1400×40 at 20,1117  3 items, 3 across
 
-pictures: .ra/look/home.desktop.png (first screen), .ra/look/home.desktop.full.png (whole page)
+pictures: .vlint/look/home.desktop.png (first screen), .vlint/look/home.desktop.full.png (whole page)
 ```
 
 </details>
 
 ## Setting up
 
-ra needs Node 22.18 or later and a Playwright in your project: `playwright-core`, `playwright`, or `@playwright/test`. With Bun, install it like this:
+vlint needs Node 22.18 or later and a Playwright in your project: `playwright-core`, `playwright`, or `@playwright/test`. With Bun, install it like this:
 
 ```sh
-bun add -d https://github.com/vaportown/ra/releases/download/v0.7.0/hraness-ra-0.7.0.tgz playwright-core
+bun add -d https://github.com/vaportown/vlint/releases/download/v0.8.0/vaportown-vlint-0.8.0.tgz playwright-core
 bunx --no-install playwright-core install chromium
 ```
 
-To upgrade, give the new release's address the same way. npm replaces the old one: `npm install -D <new address>`. Bun stops with `DependencyLoop` while its lockfile names the old address, so remove ra and add it again (`bun remove @hraness/ra`, then `bun add -d <new address>`), or change the address in `package.json` and run `bun install`.
+### Migrate from ra
 
-`ra look` also takes the address of a deployment:
+Remove `@hraness/ra` before installing `@vaportown/vlint` to avoid a conflict over the `ra` command. Update imports to `@vaportown/vlint` or `@vaportown/vlint/native`.
+
+The `ra` command, `ra.config.*`, `ra.journeys.json`, and `RA_WALK_DIR` work with vlint. At the same directory level, vlint prefers files named for vlint. A legacy file writes to `.ra/`. When you rename the files, move any saved snapshots to `.vlint/`, update journey source paths, and adjust CI artifact paths.
+
+### Upgrade vlint
+
+To upgrade, give the new release's address the same way. npm replaces the old one: `npm install -D <new address>`. Bun stops with `DependencyLoop` while its lockfile names the old address, so remove vlint and add it again (`bun remove @vaportown/vlint`, then `bun add -d <new address>`), or change the address in `package.json` and run `bun install`.
+
+`vlint look` also takes the address of a deployment:
 
 ```sh
-npx ra look https://example.com/pricing --at phone.dark
+npx vlint look https://example.com/pricing --at phone.dark
 ```
 
-To name states, add `ra.config.ts` at the project root:
+To name states, add `vlint.config.ts` at the project root:
 
 ```ts
-import { defineConfig } from "@hraness/ra";
+import { defineConfig } from "@vaportown/vlint";
 
 export default defineConfig({
   app: { command: "bun run dev --port {port}" },
@@ -302,29 +310,29 @@ export default defineConfig({
 Then:
 
 ```sh
-npx ra states                     # what this project names
-npx ra look inbox-empty --at phone
-npx ra check                      # every state through every view; exits 1 on findings
-npx ra snap && $EDITOR app.css && npx ra diff
+npx vlint states                     # what this project names
+npx vlint look inbox-empty --at phone
+npx vlint check                      # every state through every view; exits 1 on findings
+npx vlint snap && $EDITOR app.css && npx vlint diff
 ```
 
-Node strips the types from `ra.config.ts`, so relative imports in it need their `.ts` extension, and it cannot use path aliases. [Recipes](docs/recipes.md) covers choosing states and views for each kind of app.
+Node strips the types from `vlint.config.ts`, so relative imports in it need their `.ts` extension, and it cannot use path aliases. [Recipes](docs/recipes.md) covers choosing states and views for each kind of app.
 
 ## In CI
 
-Run `ra check` in GitHub Actions or any CI pipeline to lint rendered layout and contrast on every pull request without maintaining baseline screenshots.
+Run `vlint check` in GitHub Actions or any CI pipeline to lint rendered layout and contrast on every pull request without maintaining baseline screenshots.
 
 ```yaml
 - run: bun install --frozen-lockfile
 - run: bunx --no-install playwright-core install --with-deps chromium
-- run: bunx --no-install ra check
+- run: bunx --no-install vlint check
 ```
 
-A failing check prints each finding once, tagged with the views it shows at when that is not every view, and ends with a receipt for the browser it ran. This is ra's own fixture site, trimmed:
+A failing check prints each finding once, tagged with the views it shows at when that is not every view, and ends with a receipt for the browser it ran. This is vlint's own fixture site, trimmed:
 
 ```
-$ ra check
-ra check — 23 states, 33 looks in 10.4s — http://127.0.0.1:58744
+$ vlint check
+vlint check — 23 states, 33 looks in 10.4s — http://127.0.0.1:58744
 
 ✗ noscript  /noscript
   contrast  "This line shows only when scripts are o…" has 1.9:1 contrast (#b9bdc7 on #ffffff); text this size needs 4.5:1.
@@ -351,13 +359,13 @@ ra check — 23 states, 33 looks in 10.4s — http://127.0.0.1:58744
 ✓ tricky
 …
 
-57 findings in 13 of 23 states, with 3 notes. Look closer: ra look noscript --at desktop
+57 findings in 13 of 23 states, with 3 notes. Look closer: vlint look noscript --at desktop
 browser: Chromium 158.0.8127.18, playwright-core 1.65.0, ~/Library/Caches/ms-playwright/chromium-1254/…/Google Chrome for Testing
 ```
 
-`ra check --json` prints every look as data, for tools that want more than the exit code.
+`vlint check --json` prints every look as data, for tools that want more than the exit code.
 
-To verify a multi-step task in CI, run `ra walk <journey>` on a runner that can run the project’s browser or native fixture. Upload `.ra/walks/` as a build artifact to keep the checkpoint screenshots, assertions and replay logs for review.
+To verify a multi-step task in CI, run `vlint walk <journey>` on a runner that can run the project’s browser or native fixture. Upload `.vlint/walks/` as a build artifact to keep the checkpoint screenshots, assertions and replay logs for review.
 
 ## Reference
 
@@ -367,16 +375,16 @@ Find the command syntax and configuration for browser checks, network fixtures, 
 
 | Command | What it does |
 | --- | --- |
-| `ra look <state \| /path \| address>` | Looks at one state through its first view, or the views given with `--at`. Prints the outline, the layout, the findings, and where the pictures are. `--in "<selector>"` narrows it to part of the page. `--then "<code>"` runs Playwright code first, with `page` in scope, and prints what it returns; `@file.js` reads that code from a file. `--full` prints the whole outline. |
-| `ra check [state…]` | Looks at every state through every view. Each finding is listed once, with the views it shows at. Exits 1 when anything is wrong. |
-| `ra snap [state…]` | Keeps how the states look now. |
-| `ra diff [state…]` | Says what changed since the snapshot, in words, and writes a copy of each changed picture with the changes framed. |
-| `ra states` | Lists the states this project names. |
-| `ra doctor` | Shows which browser ra runs, starts it, and tries the closed world in it. |
+| `vlint look <state \| /path \| address>` | Looks at one state through its first view, or the views given with `--at`. Prints the outline, the layout, the findings, and where the pictures are. `--in "<selector>"` narrows it to part of the page. `--then "<code>"` runs Playwright code first, with `page` in scope, and prints what it returns; `@file.js` reads that code from a file. `--full` prints the whole outline. |
+| `vlint check [state…]` | Looks at every state through every view. Each finding is listed once, with the views it shows at. Exits 1 when anything is wrong. |
+| `vlint snap [state…]` | Keeps how the states look now. |
+| `vlint diff [state…]` | Says what changed since the snapshot, in words, and writes a copy of each changed picture with the changes framed. |
+| `vlint states` | Lists the states this project names. |
+| `vlint doctor` | Shows which browser vlint runs, starts it, and tries the closed world in it. |
 
 These options work with every command: `--url <origin>` uses an app that is already running, or a deployment. `--allow <host>` lets the page reach that host during this run. `--json` prints data instead of text. `--config <file>` and `--jobs <n>` do what they say.
 
-Exit codes: `0` fine; `1` `ra check` found something; `2` the command or the config is wrong; `3` the app or the browser could not run. On Ctrl-C, ra closes the browser and stops the app, then exits with `130` (`143` for SIGTERM).
+Exit codes: `0` fine; `1` `vlint check` found something; `2` the command or the config is wrong; `3` the app or the browser could not run. On Ctrl-C, vlint closes the browser and stops the app, then exits with `130` (`143` for SIGTERM).
 
 ### Config
 
@@ -386,7 +394,7 @@ Exit codes: `0` fine; `1` `ra check` found something; `2` the command or the con
 - `{ static: "dist" }` serves built files. It understands clean URLs and serves a 404 page if there is one.
 - `{ url }` points at an app that is already running.
 
-With `command`, the app runs in its own process group under a small keeper process. The keeper ends the whole group, background jobs included, when ra finishes, when ra is interrupted, and even when ra is killed outright.
+With `command`, the app runs in its own process group under a small keeper process. The keeper ends the whole group, background jobs included, when vlint finishes, when vlint is interrupted, and even when vlint is killed outright.
 
 **`views`** lists what to look through:
 
@@ -404,14 +412,14 @@ With `command`, the app runs in its own process group under a small keeper proce
   - a full address: `"https://api.example.com/v1/**"`
   - a host: `"*.example.com"`
 
-  `*` matches within one path segment and `**` matches across segments. The most literal matching rule wins. An answer is `{ status?, json?, body?, type?, headers? }`, where `body` is text or bytes, or a function of the request that returns one. ra checks every rule and every fixed answer when it reads the config, and says how to write one it cannot use. An answer that a function returns is checked when it is returned.
+  `*` matches within one path segment and `**` matches across segments. The most literal matching rule wins. An answer is `{ status?, json?, body?, type?, headers? }`, where `body` is text or bytes, or a function of the request that returns one. vlint checks every rule and every fixed answer when it reads the config, and says how to write one it cannot use. An answer that a function returns is checked when it is returned.
 - **`block`**: hosts or addresses to drop quietly, such as analytics.
 - **`allow`**: outside hosts the page may really reach, such as a font CDN.
 - **`upstreams`**: stand-in servers for what the app's *server* calls. Each name gets a loopback address, passed to `app.command` and `app.env` as `{upstream.NAME}`. Point your server's API base URL at it.
 
-ra decides what happens to each request in this order: a reply, then a block, then the app itself, then an allow. Anything else is stopped and reported as an `outside` finding.
+vlint decides what happens to each request in this order: a reply, then a block, then the app itself, then an allow. Anything else is stopped and reported as an `outside` finding.
 
-The browser follows a redirect by itself, so routing sees only the first request. A reply cannot answer where a redirect leads: give the reply to the address that redirects. ra stops every hop that leaves the app and its allowed hosts, and reports it. It stops a hop by its host, so a hop goes through to an allowed host even when the allow rule names only some paths there, and to any path on the app, even one under `block`. The states of one run share a browser, so a host that one state allows is open to the others' redirects too. ra reports each such hop as having gone through, and says why.
+The browser follows a redirect by itself, so routing sees only the first request. A reply cannot answer where a redirect leads: give the reply to the address that redirects. vlint stops every hop that leaves the app and its allowed hosts, and reports it. It stops a hop by its host, so a hop goes through to an allowed host even when the allow rule names only some paths there, and to any path on the app, even one under `block`. The states of one run share a browser, so a host that one state allows is open to the others' redirects too. vlint reports each such hop as having gone through, and says why.
 
 **`states`** are named entries. Each is a path, or an object with these fields:
 
@@ -426,21 +434,21 @@ The browser follows a redirect by itself, so routing sees only the first request
 - `status`: the response status this state is meant to have, when it is not a success.
 - `views`: views for this state instead of the project's.
 - `accept`: findings to accept for this state.
-- `scroll`: whether ra scrolls through the page, testing each control as it passes the middle of the screen. A state without steps is scrolled unless this is `false`. A state with steps is looked at where its steps leave it unless this is `true`.
+- `scroll`: whether vlint scrolls through the page, testing each control as it passes the middle of the screen. A state without steps is scrolled unless this is `false`. A state with steps is looked at where its steps leave it unless this is `true`.
 - `live: true`: marks the state as safe to look at on a deployment.
-- `javascript: false`: looks at the page with its scripts turned off, as a reader without JavaScript or a crawler sees it, `<noscript>` content included. Every check still runs. It is still a read-only page load, so it does not make a state local, and a run against a deployment may use it without `live`. With scripts off, `session` is not set, since no script could read it, and `see` cannot match text inside `<noscript>`; check that text in `expect` with a CSS locator. The browser refuses the page's scripts and script preloads then, and ra does not report that.
+- `javascript: false`: looks at the page with its scripts turned off, as a reader without JavaScript or a crawler sees it, `<noscript>` content included. Every check still runs. It is still a read-only page load, so it does not make a state local, and a run against a deployment may use it without `live`. With scripts off, `session` is not set, since no script could read it, and `see` cannot match text inside `<noscript>`; check that text in `expect` with a CSS locator. The browser refuses the page's scripts and script preloads then, and vlint does not report that.
 
-A state with its own world or steps only makes sense on your machine. Against a deployment, `ra check --url https://…` skips such states unless they are marked `live`, and `ra look` refuses them.
+A state with its own world or steps only makes sense on your machine. Against a deployment, `vlint check --url https://…` skips such states unless they are marked `live`, and `vlint look` refuses them.
 
-Against a deployment, the deployment answers for itself: no reply rule stands in for it, though `block` still applies to its paths. Outside hosts stay closed unless they are allowed, so a check against a deployment shows exactly what the page depends on. It answers whether the deployment looks right, not whether the services behind it work. Give ra the address the deployment settles on, since only that origin counts as the app: when it redirects to https or to `www.`, the page does not load, and the finding names the address to look at instead.
+Against a deployment, the deployment answers for itself: no reply rule stands in for it, though `block` still applies to its paths. Outside hosts stay closed unless they are allowed, so a check against a deployment shows exactly what the page depends on. It answers whether the deployment looks right, not whether the services behind it work. Give vlint the address the deployment settles on, since only that origin counts as the app: when it redirects to https or to `www.`, the page does not load, and the finding names the address to look at instead.
 
-**`accept`** lists findings you have decided to live with: `{ finding: "contrast", match: "hero", why: "The hero text sits on a photo we test by hand." }`. A `why` is required, and it is printed wherever the finding appears. When every state is checked, `ra check` names the accept entries that matched nothing, so stale ones get removed.
+**`accept`** lists findings you have decided to live with: `{ finding: "contrast", match: "hero", why: "The hero text sits on a photo we test by hand." }`. A `why` is required, and it is printed wherever the finding appears. When every state is checked, `vlint check` names the accept entries that matched nothing, so stale ones get removed.
 
-Other settings: `tapTarget` (default 24), `timeout` (default 30000), `settle` (default 5000), `locale` (default `en-US`), and `timezone` (default `UTC`). `timeout` is how long ra waits for a page to load and for its `ready` mark, and how long a state's `steps`, its `expect`, and ra's own checks may take. A part that runs longer is reported, and the run goes on with the next look. A state's `steps` and the `--then` code are timed as a whole, so a long flow may need a larger `timeout`. It takes milliseconds above 0 and up to 2147483647.
+Other settings: `tapTarget` (default 24), `timeout` (default 30000), `settle` (default 5000), `locale` (default `en-US`), and `timezone` (default `UTC`). `timeout` is how long vlint waits for a page to load and for its `ready` mark, and how long a state's `steps`, its `expect`, and vlint's own checks may take. A part that runs longer is reported, and the run goes on with the next look. A state's `steps` and the `--then` code are timed as a whole, so a long flow may need a larger `timeout`. It takes milliseconds above 0 and up to 2147483647.
 
 ### The browser
 
-ra runs the Chromium that your project's own `playwright-core` installed, in headless mode. Before launching, it:
+vlint runs the Chromium that your project's own `playwright-core` installed, in headless mode. Before launching, it:
 
 - resolves the executable and follows symlinks
 - refuses any path into an installed Google Chrome
@@ -453,9 +461,9 @@ It then launches with:
 - `--mute-audio`
 - the closed world: a proxy that refuses everything, bypassed only for the app on its own port and for the allowed hosts; a host-resolver rule that lets no other name resolve; and WebRTC held to proxied connections, which that proxy refuses
 
-After launch, ra reads `Browser.getBrowserCommandLine` and refuses to continue unless the running browser has every one of these. Every run ends with a receipt line. `ra doctor` shows the same receipt and tries the closed world: a throwaway app must answer, while another port on this machine, an IP address, an outside host, and a WebRTC connection must each be stopped.
+After launch, vlint reads `Browser.getBrowserCommandLine` and refuses to continue unless the running browser has every one of these. Every run ends with a receipt line. `vlint doctor` shows the same receipt and tries the closed world: a throwaway app must answer, while another port on this machine, an IP address, an outside host, and a WebRTC connection must each be stopped.
 
-ra runs on macOS and Linux with playwright-core 1.58 or later. Its browser tests run on 1.58.2, 1.62.1, and 1.65.0.
+vlint runs on macOS and Linux with playwright-core 1.58 or later. Its browser tests run on 1.58.2, 1.62.1, and 1.65.0.
 
 ### As a library
 
@@ -478,48 +486,48 @@ ra runs on macOS and Linux with playwright-core 1.58 or later. Its browser tests
 
 [How it compares](#how-it-compares) argues the three largest choices: measure instead of asking a model, close the world, and put measured findings beside the outline. These are the others, each with the standard, study, or fixture it rests on.
 
-- **Contrast comes from painted pixels, not from CSS.** WCAG asks for 4.5:1, or 3:1 for large text ([SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). Text often sits on something CSS names no single colour for, such as a gradient, a photo, a blur, or a shadow. [`tricky.html`](test/fixtures/site/tricky.html) has white text on a dark gradient, which reads well, and ra must stay quiet about it. ra reads the background across each whole line, reports the line only when three quarters of that background falls short, and prints the median ratio.
-- **Small tap targets are reported only when crowded.** WCAG's minimum is 24 by 24 CSS pixels, and its exceptions include a target with enough room around it and a link in a sentence ([SC 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)). ra leaves the same two alone, and `tricky.html` holds both. `broken.html` has two 18 by 18 buttons side by side, and ra reports them.
+- **Contrast comes from painted pixels, not from CSS.** WCAG asks for 4.5:1, or 3:1 for large text ([SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). Text often sits on something CSS names no single colour for, such as a gradient, a photo, a blur, or a shadow. [`tricky.html`](test/fixtures/site/tricky.html) has white text on a dark gradient, which reads well, and vlint must stay quiet about it. vlint reads the background across each whole line, reports the line only when three quarters of that background falls short, and prints the median ratio.
+- **Small tap targets are reported only when crowded.** WCAG's minimum is 24 by 24 CSS pixels, and its exceptions include a target with enough room around it and a link in a sentence ([SC 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)). vlint leaves the same two alone, and `tricky.html` holds both. `broken.html` has two 18 by 18 buttons side by side, and vlint reports them.
 - **A 320px view is built in.** WCAG's reflow criterion asks that a page work at 320 CSS pixels wide without scrolling sideways ([SC 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)). A page can fit the 390px `phone` view and still scroll sideways at 320px, which the `narrow` view shows.
-- **ra does the waiting, and every wait has a limit.** In a study of 235 flaky UI tests from 62 web and Android projects, 45.1% came from a test that did not wait properly for something asynchronous ([Romano et al., ICSE 2021](https://arxiv.org/abs/2103.02669)). A state has no sleeps to write: ra waits for 200 ms of network quiet and then 120 ms of stillness. By default it reports what is still open after 5 seconds as `busy`, and each part of a look stops at 30 seconds.
-- **Nothing runs inside your app.** ra's predecessor asked an app to route its outside calls through a port, write adapters, and ship a second build. It carried 18,445 lines of source and 15,786 of tests ([From Direct to ra](docs/from-direct.md)). ra is about 6,000 lines, and a first look needs no config.
-- **No pixel baselines in CI.** [Playwright's guide](https://playwright.dev/docs/test-snapshots) warns that rendering varies with the host's operating system, version, settings, hardware, power source, and headless mode. `ra check` compares a page with rules, not with an earlier picture, so there is no baseline to store or approve. `ra snap` and `ra diff` keep their files in `.ra/`, which ignores itself in git, for the length of one change.
-- **One browser, launched one way.** ra runs the Chromium that your project's pinned Playwright installed and refuses an installed, auto-updating Chrome, so the browser changes only when your pin does. Every run prints the browser and version it used.
+- **vlint does the waiting, and every wait has a limit.** In a study of 235 flaky UI tests from 62 web and Android projects, 45.1% came from a test that did not wait properly for something asynchronous ([Romano et al., ICSE 2021](https://arxiv.org/abs/2103.02669)). A state has no sleeps to write: vlint waits for 200 ms of network quiet and then 120 ms of stillness. By default it reports what is still open after 5 seconds as `busy`, and each part of a look stops at 30 seconds.
+- **Nothing runs inside your app.** vlint's predecessor asked an app to route its outside calls through a port, write adapters, and ship a second build. It carried 18,445 lines of source and 15,786 of tests ([From Direct to vlint](docs/from-direct.md)). vlint is about 6,000 lines, and a first look needs no config.
+- **No pixel baselines in CI.** [Playwright's guide](https://playwright.dev/docs/test-snapshots) warns that rendering varies with the host's operating system, version, settings, hardware, power source, and headless mode. `vlint check` compares a page with rules, not with an earlier picture, so there is no baseline to store or approve. `vlint snap` and `vlint diff` keep their files in `.vlint/`, which ignores itself in git, for the length of one change.
+- **One browser, launched one way.** vlint runs the Chromium that your project's pinned Playwright installed and refuses an installed, auto-updating Chrome, so the browser changes only when your pin does. Every run prints the browser and version it used.
 
 ## Verification
 
 Each release on GitHub is immutable, with the packed tarball as its one asset, and GitHub records the asset's SHA-256. To check that a tarball came from a release:
 
 ```sh
-gh release verify-asset v0.7.0 hraness-ra-0.7.0.tgz -R vaportown/ra
+gh release verify-asset v0.8.0 vaportown-vlint-0.8.0.tgz -R vaportown/vlint
 ```
 
-ra's browser tests run the CLI against [a fixture site](test/fixtures/site). Each of the 19 kinds of finding has a planted case there or in a test's own pages, 12 of them in `broken.html`, and `tricky.html` must stay clean. In a clone, run `bun install` and then `bun run check`, which runs the type check, the unit tests, and the build. The browser tests, `bun run test:browser`, need the Chromium that the pinned playwright-core installs: `node node_modules/playwright-core/cli.js install chromium`.
+vlint's browser tests run the CLI against [a fixture site](test/fixtures/site). Each of the 19 kinds of finding has a planted case there or in a test's own pages, 12 of them in `broken.html`, and `tricky.html` must stay clean. In a clone, run `bun install` and then `bun run check`, which runs the type check, the unit tests, and the build. The browser tests, `bun run test:browser`, need the Chromium that the pinned playwright-core installs: `node node_modules/playwright-core/cli.js install chromium`.
 
-To report a false alarm or a problem ra missed, [open an issue](https://github.com/vaportown/ra/issues) with the page, or a small copy of it, and what ra printed.
+To report a false alarm or a problem vlint missed, [open an issue](https://github.com/vaportown/vlint/issues) with the page, or a small copy of it, and what vlint printed.
 
 ## FAQ
 
-### How does ra differ from screenshot-based visual regression testing?
+### How does vlint differ from screenshot-based visual regression testing?
 
-Traditional visual regression testing tools compare a new screenshot pixel-by-pixel against an approved baseline image. Those baselines flake across macOS and Linux font rendering and cannot tell whether a brand-new screen is broken on its first render. ra checks the rendered DOM geometry, hit targets, and painted pixels in Chromium against deterministic layout and accessibility rules, so `ra check` catches clipping, overflow, overlap, covered controls, and sideways scrolling in CI with zero baseline images to maintain. For local refactors, `ra snap` and `ra diff` report structural movement and size changes in plain text.
+Traditional visual regression testing tools compare a new screenshot pixel-by-pixel against an approved baseline image. Those baselines flake across macOS and Linux font rendering and cannot tell whether a brand-new screen is broken on its first render. vlint checks the rendered DOM geometry, hit targets, and painted pixels in Chromium against deterministic layout and accessibility rules, so `vlint check` catches clipping, overflow, overlap, covered controls, and sideways scrolling in CI with zero baseline images to maintain. For local refactors, `vlint snap` and `vlint diff` report structural movement and size changes in plain text.
 
-### Can I use ra as an automated WCAG contrast checker in CI?
+### Can I use vlint as an automated WCAG contrast checker in CI?
 
-Yes. Unlike CSS-only contrast tools that skip gradients, background photos, overlays, and blend modes, ra works as a painted-pixel WCAG contrast checker. It captures the rendered page and a second pass with transparent glyphs to measure the actual painted background behind every line of text against WCAG 2.2 SC 1.4.3 thresholds (4.5:1 for normal text and 3:1 for large text). Running `ra check` in CI fails the build when painted contrast drops below threshold, alongside WCAG reflow checks at 320px (`narrow`) and crowded tap-target checks (`small-target`).
+Yes. Unlike CSS-only contrast tools that skip gradients, background photos, overlays, and blend modes, vlint works as a painted-pixel WCAG contrast checker. It captures the rendered page and a second pass with transparent glyphs to measure the actual painted background behind every line of text against WCAG 2.2 SC 1.4.3 thresholds (4.5:1 for normal text and 3:1 for large text). Running `vlint check` in CI fails the build when painted contrast drops below threshold, alongside WCAG reflow checks at 320px (`narrow`) and crowded tap-target checks (`small-target`).
 
-### How do I install ra as a Claude Code skill?
+### How do I install vlint as a Claude Code skill?
 
-ra ships a ready-to-use skill at [`skills/ra/SKILL.md`](skills/ra/SKILL.md) that works with Claude Code skills, Cursor, and Codex. After installing the package, copy the skill directory into `.claude/skills/ra` (`cp -R node_modules/@hraness/ra/skills/ra .claude/skills/`). Claude Code can then run `ra look`, `ra check`, `ra snap`/`ra diff`, and `ra walk` to inspect compact text findings and checkpoint screenshots while editing UI.
+vlint ships a ready-to-use skill at [`skills/vlint/SKILL.md`](skills/vlint/SKILL.md) that works with Claude Code skills, Cursor, and Codex. After installing the package, copy the skill directory into `.claude/skills/vlint` (`cp -R node_modules/@vaportown/vlint/skills/vlint .claude/skills/`). Claude Code can then run `vlint look`, `vlint check`, `vlint snap`/`vlint diff`, and `vlint walk` to inspect compact text findings and checkpoint screenshots while editing UI.
 
 ## Documentation
 
 - [Recipes](docs/recipes.md): configure repeatable browser states, mock SSR upstreams, verify product examples and replay native or browser journeys.
 - [Findings](docs/findings.md): how each visual lint rule measures layout, alignment, contrast and interaction problems, and how to accept a finding.
-- [The skill](skills/ra/SKILL.md): how a coding agent runs the visual linter on a rendered screen, reads findings and replays a user journey.
-- [From Direct to ra](docs/from-direct.md): ra replaces [Direct](https://github.com/vaportown/direct), an earlier Hraness framework that also gave each state of an app its own URL in a fixture world. This page says what ra kept, what it dropped, and why.
+- [The skill](skills/vlint/SKILL.md): how a coding agent runs the visual linter on a rendered screen, reads findings and replays a user journey.
+- [From Direct to vlint](docs/from-direct.md): vlint replaces [Direct](https://github.com/vaportown/direct), an earlier Hraness framework that also gave each state of an app its own URL in a fixture world. This page says what vlint kept, what it dropped, and why.
 
-Everything here is also on [vapor.town/ra](https://vapor.town/ra/), with each page in Markdown and an [llms.txt](https://vapor.town/ra/llms.txt) for agents.
+Everything here is also on [vapor.town/vlint](https://vapor.town/vlint/), with each page in Markdown and an [llms.txt](https://vapor.town/vlint/llms.txt) for agents.
 
 ## Licence
 

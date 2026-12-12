@@ -25,7 +25,7 @@ import { checkText, lookText } from "../src/report.ts";
 import { closeSessions, openSession } from "../src/run.ts";
 import { allowsHost, closedWorldSwitches, findReply, isAppElsewhere, isOwnAddress, judge, reachableHosts, resolverSwitch, sameApp, startUpstreams, stoppedByClosedWorld } from "../src/world.ts";
 
-const scratch = mkdtempSync(join(tmpdir(), "ra-unit-"));
+const scratch = mkdtempSync(join(tmpdir(), "vlint-unit-"));
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
 describe("a published native scene", () => {
@@ -248,7 +248,7 @@ describe("views and config", () => {
     assert.throws(load({ replies: { "/api/me": { status: 99 } } }), /has status 99, which is not a number from 100 to 599/u);
     assert.throws(load({ replies: { "/api/me": { json: {}, body: "x" } } }), /both json and body/u);
     assert.throws(load({ block: ["post /beacon"] }), /world\.block: "post \/beacon" needs its method in capitals/u);
-    assert.throws(load({ allow: ["https:/fonts.example.com"] }), /world\.allow: "https:\/fonts\.example\.com" names no host ra can read; write a host such as "api\.example\.com"/u);
+    assert.throws(load({ allow: ["https:/fonts.example.com"] }), /world\.allow: "https:\/fonts\.example\.com" names no host vlint can read; write a host such as "api\.example\.com"/u);
     assert.throws(load({ upstreams: { content: { "https://cms.example.com/articles": { json: [] } } } }), /world\.upstreams\.content: "https:\/\/cms\.example\.com\/articles" is not a path/u);
     assert.throws(load({ upstreams: { "my content": {} } }), /cannot be used as \{upstream\.my content\}/u);
     assert.throws(
@@ -457,7 +457,7 @@ describe("the app", () => {
     await until(() => !alive(Number(readFileSync(pids, "utf8"))), 2000, "the background job outlived the command");
   });
 
-  test("is stopped when ra is killed outright", async () => {
+  test("is stopped when vlint is killed outright", async () => {
     const pids = join(scratch, "pids-killed");
     const host = join(scratch, "host.mts");
     writeFileSync(
@@ -471,17 +471,17 @@ setInterval(() => undefined, 1000);
     const child = spawn(process.execPath, [host], { stdio: ["ignore", "pipe", "inherit"] });
     await new Promise<void>((resolve, reject) => {
       child.stdout.on("data", (chunk: Buffer) => chunk.toString().includes("ready") && resolve());
-      child.once("exit", (code) => reject(new Error(`the stand-in for ra exited with ${code}`)));
+      child.once("exit", (code) => reject(new Error(`the stand-in for vlint exited with ${code}`)));
     });
     const sleeper = Number(readFileSync(pids, "utf8"));
     child.kill("SIGKILL");
-    await until(() => !alive(sleeper), 5000, "the app outlived a killed ra");
+    await until(() => !alive(sleeper), 5000, "the app outlived a killed vlint");
   });
 
-  test("is stopped when ra is interrupted while the app is still starting", async () => {
+  test("is stopped when vlint is interrupted while the app is still starting", async () => {
     const project = mkdtempSync(join(scratch, "interrupted-"));
     const pids = join(project, "pids");
-    writeFileSync(join(project, "ra.config.ts"), `export default { app: { command: ${JSON.stringify(`sleep 300 & echo $! > ${pids}; sleep 300`)}, timeout: 60 }, states: { home: "/" } };\n`);
+    writeFileSync(join(project, "vlint.config.ts"), `export default { app: { command: ${JSON.stringify(`sleep 300 & echo $! > ${pids}; sleep 300`)}, timeout: 60 }, states: { home: "/" } };\n`);
     const child = spawn(process.execPath, [cli, "check"], { cwd: project, stdio: ["ignore", "pipe", "pipe"] });
     let err = "";
     child.stderr.on("data", (chunk: Buffer) => (err += chunk.toString()));
@@ -491,15 +491,15 @@ setInterval(() => undefined, 1000);
     child.kill("SIGINT");
     assert.equal(await exited, 130);
     assert.equal(err, "", "an interrupt is not an error");
-    await until(() => !alive(sleeper), 5000, "the app outlived an interrupted ra");
+    await until(() => !alive(sleeper), 5000, "the app outlived an interrupted vlint");
   });
 
   test("closing every session waits for one that is still starting its app, and stops the app", async () => {
     const project = mkdtempSync(join(scratch, "opening-"));
     const pids = join(project, "pids");
-    writeFileSync(join(project, "ra.config.ts"), `export default { app: { command: ${JSON.stringify(`sleep 300 & echo $! > ${pids}; sleep 300`)}, timeout: 60 }, states: { home: "/" } };\n`);
+    writeFileSync(join(project, "vlint.config.ts"), `export default { app: { command: ${JSON.stringify(`sleep 300 & echo $! > ${pids}; sleep 300`)}, timeout: 60 }, states: { home: "/" } };\n`);
     const opening = openSession(await loadProject(project));
-    const refused = assert.rejects(opening, /^AppError: ra stopped the app before it answered \(.*\), because the run was closing\.$/su);
+    const refused = assert.rejects(opening, /^AppError: vlint stopped the app before it answered \(.*\), because the run was closing\.$/su);
     await until(() => existsSync(pids) && readFileSync(pids, "utf8").trim() !== "", 10_000, "the app never started");
     const sleeper = Number(readFileSync(pids, "utf8"));
     await closeSessions();
@@ -796,7 +796,7 @@ describe("findings", () => {
       summary.text.includes('  contrast  "Row ten, small" has 3.5:1 contrast (#828282 on #f6f6ef); text this size needs 4.5:1. [phone]\n            at span.row "Row ten, small"\n            2 more texts have the same colours. --json lists every one. [phone]\n'),
       summary.text,
     );
-    assert.match(summary.text, /24 findings in 1 of 1 state\. Look closer: ra look list --at desktop/u);
+    assert.match(summary.text, /24 findings in 1 of 1 state\. Look closer: vlint look list --at desktop/u);
   });
 
   test("a check report names views only for findings that show at some of them", () => {
@@ -839,11 +839,11 @@ describe("docs", () => {
     const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
     const { version } = JSON.parse(read("../package.json")) as { version: string };
     const readme = read("../README.md");
-    const tarball = `https://github.com/vaportown/ra/releases/download/v${version}/hraness-ra-${version}.tgz`;
-    for (const line of [`npm install -D ${tarball} playwright-core\n`, `bun add -d ${tarball} playwright-core\n`, `gh release verify-asset v${version} hraness-ra-${version}.tgz -R vaportown/ra\n`]) {
+    const tarball = `https://github.com/vaportown/vlint/releases/download/v${version}/vaportown-vlint-${version}.tgz`;
+    for (const line of [`npm install -D ${tarball} playwright-core\n`, `bun add -d ${tarball} playwright-core\n`, `gh release verify-asset v${version} vaportown-vlint-${version}.tgz -R vaportown/vlint\n`]) {
       assert.ok(readme.includes(line), `README.md should have this line for ${version}: ${line}`);
     }
-    const named = [...readme.matchAll(/\bv(\d+\.\d+\.\d+)\b|hraness-ra-(\d+\.\d+\.\d+)\.tgz/gu)].map((match) => match[1] ?? match[2]);
+    const named = [...readme.matchAll(/\bv(\d+\.\d+\.\d+)\b|vaportown-vlint-(\d+\.\d+\.\d+)\.tgz/gu)].map((match) => match[1] ?? match[2]);
     assert.deepEqual([...new Set(named)], [version], "README.md names a release other than the one in package.json");
   });
 });

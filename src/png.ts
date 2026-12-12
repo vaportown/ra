@@ -3,7 +3,7 @@
 
 /**
  * Just enough PNG to read Chromium's screenshots and write a marked-up copy,
- * so ra can measure pixels without an image dependency.
+ * so vlint can measure pixels without an image dependency.
  */
 import { crc32, deflateSync, inflateSync } from "node:zlib";
 

@@ -6,7 +6,7 @@ import { arrivalOf, channelOf, referrerHost } from "@hraness/analytics/attributi
 const host = "hraness.github.io";
 const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href;
 const privacy = navigator as Navigator & { globalPrivacyControl?: boolean };
-if (location.origin === `https://${host}` && canonical?.startsWith(`https://${host}/ra/`) &&
+if (location.origin === `https://${host}` && canonical?.startsWith(`https://${host}/vlint/`) &&
     !privacy.globalPrivacyControl && navigator.doNotTrack !== "1" &&
     !navigator.webdriver && typeof globalThis.crypto?.randomUUID === "function") {
   const path = new URL(canonical).pathname;

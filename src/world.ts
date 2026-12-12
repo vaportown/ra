@@ -48,7 +48,7 @@ interface Rule {
 
 const rules = new Map<string, Rule>();
 
-/** Says what is wrong with a rule, or null when ra can read it. */
+/** Says what is wrong with a rule, or null when vlint can read it. */
 export function ruleProblem(text: unknown): string | null {
   if (typeof text !== "string" || text.trim() === "") return `a rule is text such as "GET /api/items", not ${JSON.stringify(text)}`;
   const parts = /^(?:(\S+)\s+)?(\S+)$/u.exec(text.trim());
@@ -58,9 +58,9 @@ export function ruleProblem(text: unknown): string | null {
   if (method !== undefined && !/^[A-Z]+$/u.test(method)) return `"${text}" needs its method in capitals, as in "${method.toUpperCase()} ${pattern}"`;
   if (pattern.startsWith("/")) return null;
   const address = /^[a-z*]+:\/\/(.*)$/u.exec(pattern);
-  if (address === null && pattern.includes("://")) return `"${text}" is not an address ra can read; write it like "https://api.example.com/**"`;
+  if (address === null && pattern.includes("://")) return `"${text}" is not an address vlint can read; write it like "https://api.example.com/**"`;
   const host = (address?.[1] ?? pattern).split("/")[0]!;
-  if (!/^(?:\[[0-9A-Fa-f:]+\]|[A-Za-z0-9*._-]+)(?::\d+)?$/u.test(host)) return `"${text}" names no host ra can read; write a host such as "api.example.com", or an address such as "https://api.example.com/**"`;
+  if (!/^(?:\[[0-9A-Fa-f:]+\]|[A-Za-z0-9*._-]+)(?::\d+)?$/u.test(host)) return `"${text}" names no host vlint can read; write a host such as "api.example.com", or an address such as "https://api.example.com/**"`;
   if (address === null && host !== "localhost" && !/[.*:[]/u.test(host)) {
     return `"${text}" reads as a host named "${host}"; a path on the app starts with "/", as in "${method === undefined ? "" : `${method} `}/${pattern}"`;
   }
@@ -80,7 +80,7 @@ export function parseRule(text: string): Rule {
   const known = rules.get(text);
   if (known !== undefined) return known;
   const problem = ruleProblem(text);
-  if (problem !== null) throw new Error(`ra cannot use this rule: ${problem}.`);
+  if (problem !== null) throw new Error(`vlint cannot use this rule: ${problem}.`);
   const parts = /^(?:([A-Z]+)\s+)?(\S+)$/u.exec(text.trim())!;
   const method = parts[1] ?? null;
   const pattern = parts[2]!;
@@ -260,7 +260,7 @@ export function stoppedByClosedWorld(url: URL, error: string, origin: string, re
 }
 
 /**
- * Whether an address is the app's own site at an address ra does not count
+ * Whether an address is the app's own site at an address vlint does not count
  * as the app: on https when the app was given on http, or with or without
  * `www.`. A deployment often redirects every page to its one address so.
  */
@@ -312,7 +312,7 @@ export interface ClosedWorldTrial {
 }
 
 /**
- * A test of the closed world itself, for `ra doctor`: a throwaway app, and a
+ * A test of the closed world itself, for `vlint doctor`: a throwaway app, and a
  * server on another port that nothing may reach. In a browser opened for the
  * app, the app must answer, and another port on this machine, an IP address
  * and an outside host must each be stopped by the world rather than time out.
@@ -323,7 +323,7 @@ export async function closedWorldTrial(): Promise<ClosedWorldTrial> {
   let datagrams = 0;
   const stun = createSocket("udp4").on("message", () => datagrams++);
   const app = createServer((_, response) => {
-    response.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end("<!doctype html><title>ra</title>");
+    response.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end("<!doctype html><title>vlint</title>");
   });
   const other = createServer((request, response) => {
     reached.push(request.url ?? "/");
@@ -381,7 +381,7 @@ export async function closedWorldTrial(): Promise<ClosedWorldTrial> {
         await page
           .evaluate(async (server) => {
             const connection = new RTCPeerConnection({ iceServers: [{ urls: server }] });
-            connection.createDataChannel("ra");
+            connection.createDataChannel("vlint");
             await connection.setLocalDescription(await connection.createOffer());
             await new Promise<void>((done) => {
               const timer = setTimeout(done, 3000);
@@ -425,7 +425,7 @@ export interface WorldOptions {
   live?: boolean;
   /** Receives every request that left the app. */
   calls: Call[];
-  /** Hears about a reply that failed, or a request ra could not decide on; the page gets a 500 or a failed request instead. */
+  /** Hears about a reply that failed, or a request vlint could not decide on; the page gets a 500 or a failed request instead. */
   onReplyError?: (message: string) => void;
 }
 
@@ -485,7 +485,7 @@ export async function closeWorld(context: BrowserContext, options: WorldOptions)
       } catch (error) {
         const message = replyFailure(method, url.pathname, error);
         options.onReplyError?.(message);
-        await route.fulfill({ status: 500, headers: { ...cors, "content-type": "text/plain; charset=utf-8" }, body: `ra: ${message}` });
+        await route.fulfill({ status: 500, headers: { ...cors, "content-type": "text/plain; charset=utf-8" }, body: `vlint: ${message}` });
       }
     } else if (verdict === "allowed") {
       await route.continue();
@@ -497,9 +497,9 @@ export async function closeWorld(context: BrowserContext, options: WorldOptions)
     try {
       await decide(route);
     } catch (error) {
-      // A request ra cannot decide on is stopped, never let through.
+      // A request vlint cannot decide on is stopped, never let through.
       const request = route.request();
-      options.onReplyError?.(`ra could not decide on ${request.method()} ${request.url()}: ${error instanceof Error ? error.message : String(error)}`);
+      options.onReplyError?.(`vlint could not decide on ${request.method()} ${request.url()}: ${error instanceof Error ? error.message : String(error)}`);
       await route.abort("blockedbyclient").catch(() => undefined);
     }
   });
@@ -510,7 +510,7 @@ export async function closeWorld(context: BrowserContext, options: WorldOptions)
       try {
         verdict = judge({ allow: world.allow ?? [], block: world.block ?? [] }, origin, "GET", new URL(url.href.replace(/^ws/u, "http")));
       } catch (error) {
-        options.onReplyError?.(`ra could not decide on the socket ${url.href}: ${error instanceof Error ? error.message : String(error)}`);
+        options.onReplyError?.(`vlint could not decide on the socket ${url.href}: ${error instanceof Error ? error.message : String(error)}`);
       }
       if (verdict === "app" || verdict === "allowed") {
         socket.connectToServer();
@@ -554,7 +554,7 @@ export async function startUpstreams(names: readonly string[]): Promise<Upstream
           if (replier === undefined) {
             calls.push({ ...call, outcome: "unexpected" });
             response.writeHead(501, { "content-type": "application/json" });
-            response.end(JSON.stringify({ error: `ra: the "${name}" stand-in has no reply for ${method} ${url.pathname}` }));
+            response.end(JSON.stringify({ error: `vlint: the "${name}" stand-in has no reply for ${method} ${url.pathname}` }));
             return;
           }
           calls.push(call);
@@ -564,7 +564,7 @@ export async function startUpstreams(names: readonly string[]): Promise<Upstream
             response.end(reply.body);
           } catch (error) {
             response.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
-            response.end(`ra: ${replyFailure(method, url.pathname, error)}`);
+            response.end(`vlint: ${replyFailure(method, url.pathname, error)}`);
           }
         })();
       });

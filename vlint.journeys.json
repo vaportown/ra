@@ -17,7 +17,7 @@
         }
       ],
       "run": [
-        "ra",
+        "vlint",
         "check",
         "find-the-journey-recipe",
         "--at",
@@ -26,7 +26,7 @@
       "sources": [
         "README.md",
         "docs/recipes.md",
-        "site/ra.config.ts"
+        "site/vlint.config.ts"
       ],
       "cwd": "site"
     }

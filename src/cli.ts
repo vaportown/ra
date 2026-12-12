@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * The ra command.
+ * The vlint command.
  *
- * Exit codes: 0 fine, 1 `ra check` found something, 2 the command or config
+ * Exit codes: 0 fine, 1 `vlint check` found something, 2 the command or config
  * was written wrongly, 3 the app or browser could not be run.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -22,27 +22,27 @@ import { checkText, diffText, looksText, receiptLine, statesText } from "./repor
 import { closeSessions, openSession, workDirectory, type Job, type Session } from "./run.ts";
 import { closedWorldSwitches, closedWorldTrial, ruleProblem } from "./world.ts";
 
-const HELP = `ra — visual linter for rendered web UI, with repeatable state fixtures and journey replay.
+const HELP = `vlint · visual linter for rendered web UI with repeatable state fixtures and journey replay.
 
-  ra look <state | /path | address>   What is there, what is wrong, where the pictures are.
+  vlint look <state | /path | address>   What is there, what is wrong, where the pictures are.
       --at phone,desktop.dark         Views to look through. Default: the state's first view. "all" for every one.
       --in "<selector>"               Only this part of the page.
       --then "<code>"                 Playwright code to run first, with page in scope; what it returns is printed.
                                       "@file.js" reads the code from a file.
       --full                          The whole outline, however long.
-  ra check [state…]                   Every state through every view. Exits 1 when something is wrong.
-  ra snap [state…]                    Remember how the states look now.
-  ra diff [state…]                    What changed since the snapshot.
-  ra map [journey]                    The project’s user journeys, starting fixtures, actions and expected results.
-  ra walk <journey>                   Replay one journey and keep its evidence.
-  ra states                           The states this project names.
-  ra doctor                           Which browser ra runs, and whether it starts.
+  vlint check [state…]                Every state through every view. Exits 1 when something is wrong.
+  vlint snap [state…]                 Remember how the states look now.
+  vlint diff [state…]                 What changed since the snapshot.
+  vlint map [journey]                 The project’s user journeys, starting fixtures, actions and expected results.
+  vlint walk <journey>                Replay one journey and keep its evidence.
+  vlint states                        The states this project names.
+  vlint doctor                        Which browser vlint runs, and whether it starts.
 
 Everywhere:
   --url <origin>      Use an app that is already running, or a deployment, instead of starting one.
   --allow <host>      Let the page reach this outside host during this run. Repeatable.
   --json              Print data instead of text.
-  --config <file>     Use this config instead of the nearest ra.config.ts.
+  --config <file>     Use this config instead of the nearest vlint.config.* or ra.config.*.
   --jobs <n>          How many looks run at once. Default 4; 1 when upstream stand-ins are in use.
 
 Views: desktop, tablet, phone, narrow, or a size such as 1024x768. Add .dark, .touch, .motion or .forced-colors.
@@ -78,7 +78,7 @@ async function withSession<T>(project: Project, flags: Flags, extra: { url?: str
     if (problem !== null) throw new UsageError(`--allow ${rule}: ${problem}.`);
   }
   const session = await openSession(project, {
-    // ra handles Ctrl-C itself, below, and stops the app before it exits.
+    // vlint handles Ctrl-C itself, below, and stops the app before it exits.
     handleSignals: false,
     ...(url === undefined ? {} : { url }),
     ...(flags.allow === undefined ? {} : { allow: flags.allow }),
@@ -97,12 +97,12 @@ function findState(project: Project, name: string): State {
   const known = project.states.map((candidate) => candidate.name);
   throw new UsageError(
     known.length === 0
-      ? `There is no state named "${name}"; this project names none. Give a path or an address instead, such as ra look /pricing.`
+      ? `There is no state named "${name}"; this project names none. Give a path or an address instead, such as vlint look /pricing.`
       : `There is no state named "${name}". The states are: ${known.join(", ")}. A path such as /pricing or a full address works too.`,
   );
 }
 
-/** Reads what `ra look` was pointed at: a named state, a path in the app, or a full address. */
+/** Reads what `vlint look` was pointed at: a named state, a path in the app, or a full address. */
 function target(project: Project, given: string): { state: State; url?: string } {
   const adHoc = (name: string, url: string): State => ({ name, url, local: false, world: project.world, views: project.views, accept: [] });
   const slug = (path: string) => path.replaceAll(/[^A-Za-z0-9]+/gu, "-").replaceAll(/^-+|-+$/gu, "").slice(0, 40) || "page";
@@ -137,14 +137,14 @@ function print(text: string): void {
 }
 
 async function look(project: Project, flags: Flags, names: string[]): Promise<number> {
-  if (names.length !== 1) throw new UsageError("ra look takes one state, path or address, such as: ra look home --at phone");
+  if (names.length !== 1) throw new UsageError("vlint look takes one state, path or address, such as: vlint look home --at phone");
   const { state, url } = target(project, names[0]!);
   const then = code(flags.then);
   const jobs: Job[] = views(project, state, flags.at, "first").map((view) => ({ state, view }));
   return withSession(project, flags, { ...(url === undefined ? {} : { url }), states: [state] }, async (session) => {
     if (session.live && state.local) {
       throw new UsageError(
-        `State "${state.name}" brings its own world or steps, which ra does not use against a deployment. Look at it on this machine, or mark it live: true if it is safe to run against ${session.origin}.`,
+        `State "${state.name}" brings its own world or steps, which vlint does not use against a deployment. Look at it on this machine, or mark it live: true if it is safe to run against ${session.origin}.`,
       );
     }
     const observations = await session.lookAll(jobs, {
@@ -166,7 +166,7 @@ async function look(project: Project, flags: Flags, names: string[]): Promise<nu
 
 function selected(project: Project, names: string[]): State[] {
   if (project.states.length === 0) {
-    throw new UsageError('This project names no states. Add some to ra.config.ts, such as states: { home: "/" }, or look at one address with ra look.');
+    throw new UsageError('This project names no states. Add some to vlint.config.ts, such as states: { home: "/" }, or look at one address with vlint look.');
   }
   return names.length === 0 ? project.states : names.map((name) => findState(project, name));
 }
@@ -230,7 +230,7 @@ async function snap(project: Project, flags: Flags, names: string[]): Promise<nu
     } else {
       print(
         `Kept ${observations.length} look${observations.length === 1 ? "" : "s"} as the snapshot`
-          + `${withFindings === 0 ? "" : ` (${withFindings} already have findings; ra check lists them)`}. Make the change, then: ra diff`,
+          + `${withFindings === 0 ? "" : ` (${withFindings} already have findings; vlint check lists them)`}. Make the change, then: vlint diff`,
       );
       for (const { state, why } of skipped) print(`- ${state}  skipped: ${why}`);
     }
@@ -277,8 +277,8 @@ async function diff(project: Project, flags: Flags, names: string[]): Promise<nu
 }
 
 async function doctor(project: Project, flags: Flags): Promise<number> {
-  const lines = [`ra ${version()} — node ${process.versions.node} — ${process.platform} ${process.arch}`];
-  lines.push(project.file === null ? "config: none found from here (ra can still look at any address)" : `config: ${project.file} (${project.states.length} states)`);
+  const lines = [`vlint ${version()} — node ${process.versions.node} — ${process.platform} ${process.arch}`];
+  lines.push(project.file === null ? "config: none found from here (vlint can still look at any address)" : `config: ${project.file} (${project.states.length} states)`);
   let receipt: Awaited<ReturnType<typeof openBrowser>>["receipt"] | undefined;
   let closedWorld: boolean | null = null;
   let problem: string | undefined;
@@ -350,7 +350,7 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   if (command === "map" || command === "walk") {
-    if (Object.keys(flags).some((key) => key !== "json")) throw new UsageError(`ra ${command} accepts only a journey name and --json.`);
+    if (Object.keys(flags).some((key) => key !== "json")) throw new UsageError(`vlint ${command} accepts only a journey name and --json.`);
     return journeyCommand(command, rest, flags.json === true);
   }
   const project = await loadProject(process.cwd(), flags.config);
@@ -369,13 +369,13 @@ async function main(argv: string[]): Promise<number> {
     case "doctor":
       return doctor(project, flags);
     default:
-      throw new UsageError(`ra has no command "${command}". Run ra help.`);
+      throw new UsageError(`vlint has no command "${command}". Run vlint help.`);
   }
 }
 
 // On an interrupt, close the browser and stop the app before exiting. A
-// second interrupt, or ten seconds, ends ra at once; the app's keeper still
-// stops the app when ra is gone.
+// second interrupt, or ten seconds, ends vlint at once; the app's keeper still
+// stops the app when vlint is gone.
 let interrupted = false;
 for (const [signal, status] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]] as const) {
   process.on(signal, () => {
@@ -390,13 +390,13 @@ for (const [signal, status] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 12
 
 if (process.versions.bun !== undefined) {
   // playwright-core's connection to the browser stalls under Bun.
-  process.stderr.write("ra: run ra with Node, not Bun. bunx ra and bun run use Node already unless given --bun.\n");
+  process.stderr.write("vlint: run vlint with Node, not Bun. bunx vlint and bun run use Node already unless given --bun.\n");
   process.exit(2);
 }
 
 /**
- * Ends ra once what it printed has been written. A state's steps that ran out
- * of time may have left timers or retries behind, and they must not keep ra
+ * Ends vlint once what it printed has been written. A state's steps that ran out
+ * of time may have left timers or retries behind, and they must not keep vlint
  * running after its work is done.
  */
 function finish(status: number): void {
@@ -413,7 +413,7 @@ main(process.argv.slice(2)).then(
     if (interrupted) return;
     const usage = error instanceof UsageError || error instanceof ConfigError;
     const known = usage || error instanceof AppError || error instanceof BrowserPolicyError;
-    process.stderr.write(`ra: ${known ? (error as Error).message : error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`);
+    process.stderr.write(`vlint: ${known ? (error as Error).message : error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`);
     finish(usage ? 2 : 3);
   },
 );

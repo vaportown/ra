@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * ra run for real against the fixture site: a real browser, the real CLI.
+ * vlint run for real against the fixture site: a real browser, the real CLI.
  * Needs Chromium for the installed playwright-core:
  *   node node_modules/playwright-core/cli.js install chromium
  */
@@ -22,7 +22,7 @@ import { decodePng } from "../src/png.ts";
 const cli = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 const index = fileURLToPath(new URL("../src/index.ts", import.meta.url));
 const site = fileURLToPath(new URL("./fixtures/site/", import.meta.url));
-const scratch = mkdtempSync(join(tmpdir(), "ra-browser-"));
+const scratch = mkdtempSync(join(tmpdir(), "vlint-browser-"));
 after(() => rmSync(scratch, { recursive: true, force: true }));
 
 interface Ran {
@@ -31,7 +31,7 @@ interface Ran {
   err: string;
 }
 
-function ra(args: string[], cwd = site, limit?: number): Promise<Ran> {
+function vlint(args: string[], cwd = site, limit?: number): Promise<Ran> {
   return new Promise((resolve, reject) => {
     // A limit ends a run that would otherwise hang the suite.
     const child = spawn(process.execPath, [cli, ...args], { cwd, stdio: ["ignore", "pipe", "pipe"], ...(limit === undefined ? {} : { timeout: limit }) });
@@ -61,24 +61,24 @@ function html(title: string, body: string): string {
   return `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title></head><body><main><h1>${title}</h1>${body}</main></body></html>`;
 }
 
-/** A copy of the fixture site whose config imports ra by absolute path, so it can be changed freely. */
+/** A copy of the fixture site whose config imports vlint by absolute path, so it can be changed freely. */
 function copySite(): string {
   const copy = mkdtempSync(join(scratch, "site-"));
-  cpSync(site, copy, { recursive: true, filter: (source) => !source.includes(`${join(site, ".ra")}`) });
-  const config = join(copy, "ra.config.ts");
+  cpSync(site, copy, { recursive: true, filter: (source) => !source.includes(`${join(site, ".vlint")}`) });
+  const config = join(copy, "vlint.config.ts");
   writeFileSync(config, readFileSync(config, "utf8").replace("../../../src/index.ts", index));
   return copy;
 }
 
-describe("ra check on the fixture site", () => {
+describe("vlint check on the fixture site", () => {
   let looks: Observation[];
   let result: { ok: boolean; receipt: { executable: string; version: string; disabledFeatures: string[]; muted: boolean } };
   let status: number | null;
 
   before(async () => {
-    const ran = await ra(["check", "--json"]);
+    const ran = await vlint(["check", "--json"]);
     status = ran.status;
-    assert.ok(ran.out.startsWith("{"), `ra check printed no JSON: ${ran.err}`);
+    assert.ok(ran.out.startsWith("{"), `vlint check printed no JSON: ${ran.err}`);
     result = JSON.parse(ran.out) as typeof result;
     looks = (result as unknown as { looks: Observation[] }).looks;
   });
@@ -104,7 +104,7 @@ describe("ra check on the fixture site", () => {
   });
 
   test("uses the browser's system colors for a forced-colors view", async () => {
-    const run = await ra(["look", "tricky", "--at", "desktop.forced-colors", "--json"]);
+    const run = await vlint(["look", "tricky", "--at", "desktop.forced-colors", "--json"]);
     const look = (JSON.parse(run.out) as { looks: Observation[] }).looks[0]!;
     assert.ok(look.boxes.some((box) => box.key === 'button "System color control"'));
     assert.ok(!looks.find((candidate) => candidate.state === "tricky" && candidate.view === "desktop")!.boxes.some((box) => box.key === 'button "System color control"'));
@@ -317,7 +317,7 @@ describe("ra check on the fixture site", () => {
   test("does not ask a page served as plain text for a title or viewport", () => {
     assert.deepEqual(kinds(looks, "plain", "phone"), []);
     const plain = looks.find((look) => look.state === "plain")!;
-    assert.ok(plain.notes.includes("The page is text/plain, not HTML, so ra did not look for a title or a viewport."), plain.notes.join("\n"));
+    assert.ok(plain.notes.includes("The page is text/plain, not HTML, so vlint did not look for a title or a viewport."), plain.notes.join("\n"));
   });
 
   test("says when a web page is served as plain text", () => {
@@ -371,10 +371,10 @@ describe("the wait for a page to settle", () => {
       join(copy, "ticking.html"),
       html("Ticking", `<p>A page that asks for the time, again and again.</p><script>const tick = () => fetch("/api/tick").then((reply) => reply.json()).then(tick); tick();</script>`),
     );
-    // A request that never answers is still loading, however long ra waits.
+    // A request that never answers is still loading, however long vlint waits.
     writeFileSync(join(copy, "hanging.html"), html("Hanging", `<p>A page that waits for its news forever.</p><script>fetch("/api/news");</script>`));
     writeFileSync(
-      join(copy, "ra.config.ts"),
+      join(copy, "vlint.config.ts"),
       `import { defineConfig } from ${JSON.stringify(index)};
 export default defineConfig({
   app: { static: "." },
@@ -387,7 +387,7 @@ export default defineConfig({
 });
 `,
     );
-    const ran = await ra(["check", "--json"], copy, 120_000);
+    const ran = await vlint(["check", "--json"], copy, 120_000);
     assert.ok(ran.out.startsWith("{"), ran.err);
     const looks = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
     assert.deepEqual(messages(looks, "ticking", "desktop"), []);
@@ -413,7 +413,7 @@ describe("a page that shows nothing, and a dev server's error overlay", () => {
       ),
     );
     writeFileSync(
-      join(copy, "ra.config.ts"),
+      join(copy, "vlint.config.ts"),
       `import { defineConfig } from ${JSON.stringify(index)};
 export default defineConfig({
   app: { static: "." },
@@ -422,7 +422,7 @@ export default defineConfig({
 });
 `,
     );
-    const ran = await ra(["check", "--json"], copy, 120_000);
+    const ran = await vlint(["check", "--json"], copy, 120_000);
     assert.ok(ran.out.startsWith("{"), ran.err);
     const looks = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
     assert.deepEqual(messages(looks, "empty", "desktop"), ["blank: The page shows nothing: no text, picture or control is visible."]);
@@ -437,7 +437,7 @@ describe("a look that never finishes", () => {
   test("is stopped at the project's timeout and reported, and the run goes on and ends", async () => {
     const copy = copySite();
     writeFileSync(
-      join(copy, "ra.config.ts"),
+      join(copy, "vlint.config.ts"),
       `import { defineConfig } from ${JSON.stringify(index)};
 export default defineConfig({
   app: { static: "." },
@@ -446,12 +446,12 @@ export default defineConfig({
   states: {
     stuck: { url: "/", steps: () => new Promise(() => {}) },
     waiting: { url: "/", expect: () => new Promise(() => {}) },
-    // Its timer would keep ra running for a minute after the run, were ra to wait for it.
+    // Its timer would keep vlint running for a minute after the run, were vlint to wait for it.
     sleeper: { url: "/", steps: () => new Promise((done) => setTimeout(done, 60_000)) },
     // A page that keeps changing is waited for up to 2.5s, longer than the timeout itself.
     moving: { url: "/", steps: (page) => page.evaluate(() => { setInterval(() => { document.documentElement.dataset.tick = String(Date.now()); }, 50); }) },
     late: { url: "/late" },
-    // On a touch view, the page freezes once ra holds its hover rule for the pictures.
+    // On a touch view, the page freezes once vlint holds its hover rule for the pictures.
     held: { url: "/held", views: ["phone"] },
     home: { url: "/" },
   },
@@ -459,10 +459,10 @@ export default defineConfig({
 `,
     );
     const started = performance.now();
-    const ran = await ra(["check", "--json"], copy, 120_000);
+    const ran = await vlint(["check", "--json"], copy, 120_000);
     const took = performance.now() - started;
     assert.equal(ran.status, 1, ran.err);
-    assert.ok(took < 45_000, `ra ended ${Math.round(took / 1000)}s after it started`);
+    assert.ok(took < 45_000, `vlint ended ${Math.round(took / 1000)}s after it started`);
     const looks = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
     const look = (state: string) => looks.find((candidate) => candidate.state === state)!;
     const said = (state: string) => look(state).findings.map((finding) => `${finding.kind}: ${finding.message}`);
@@ -474,11 +474,11 @@ export default defineConfig({
     // What the checks found before the page stopped answering still stands.
     assert.ok(said("late").includes("no-name: button.button has no accessible name, so a screen reader cannot say what it does."), said("late").join("\n"));
     assert.ok(
-      said("late").some((line) => /^busy: The page stopped answering for [\d.]+s while ra waited for it to settle, so the look stopped there\.$/u.test(line)),
+      said("late").some((line) => /^busy: The page stopped answering for [\d.]+s while vlint waited for it to settle, so the look stopped there\.$/u.test(line)),
       said("late").join("\n"),
     );
     // Where the frozen page is caught depends on playwright-core: an older one never gives up on the
-    // picture, so ra's own limit stops it there; a newer one does, and then ra's checks run out of time.
+    // picture, so vlint's own limit stops it there; a newer one does, and then vlint's checks run out of time.
     assert.equal(said("held").length, 1, said("held").join("\n"));
     assert.match(said("held")[0]!, /^busy: The page stopped answering/u);
     assert.deepEqual(said("home"), []);
@@ -487,12 +487,12 @@ export default defineConfig({
   test("waits as long as the largest timeout, which Node's timers can just hold", async () => {
     const copy = copySite();
     writeFileSync(
-      join(copy, "ra.config.ts"),
+      join(copy, "vlint.config.ts"),
       `import { defineConfig } from ${JSON.stringify(index)};
 export default defineConfig({ app: { static: "." }, views: ["desktop"], timeout: 2147483647, states: { home: { url: "/" } } });
 `,
     );
-    const ran = await ra(["check", "--json"], copy, 120_000);
+    const ran = await vlint(["check", "--json"], copy, 120_000);
     assert.equal(ran.status, 0, ran.err);
     assert.doesNotMatch(ran.err, /TimeoutOverflowWarning/u);
     const [look] = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
@@ -503,21 +503,21 @@ export default defineConfig({ app: { static: "." }, views: ["desktop"], timeout:
     const project = mkdtempSync(join(scratch, "long-"));
     writeFileSync(join(project, "index.html"), html("Long", '<div style="height: 40000px"></div><button type="button">At the end</button>'));
     writeFileSync(
-      join(project, "ra.config.ts"),
+      join(project, "vlint.config.ts"),
       `import { defineConfig } from ${JSON.stringify(index)};
 export default defineConfig({ app: { static: "." }, views: ["desktop"], states: { long: "/" } });
 `,
     );
-    const ran = await ra(["check"], project, 120_000);
+    const ran = await vlint(["check"], project, 120_000);
     assert.equal(ran.status, 0, ran.err);
-    assert.match(ran.out, /✓ long\n(?: {2}note: .+\n)* {2}note: The page is \d+px tall; ra scrolled through its first 40 screens, so no control below them was tested for being covered\.\n/u);
+    assert.match(ran.out, /✓ long\n(?: {2}note: .+\n)* {2}note: The page is \d+px tall; vlint scrolled through its first 40 screens, so no control below them was tested for being covered\.\n/u);
     assert.match(ran.out, /All 1 state look right, with 2 notes\./u);
   });
 });
 
-describe("ra look", () => {
+describe("vlint look", () => {
   test("describes one state at one view, with pictures", async () => {
-    const ran = await ra(["look", "home", "--at", "phone", "--json"]);
+    const ran = await vlint(["look", "home", "--at", "phone", "--json"]);
     assert.equal(ran.status, 0, ran.err);
     const [look] = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
     assert.equal(look!.viewport.width, 390);
@@ -532,7 +532,7 @@ describe("ra look", () => {
     const copy = copySite();
     const page = join(copy, "inert-dialog.html");
     writeFileSync(page, readFileSync(page, "utf8").replace('<div id="app" inert>', '<div id="app">'));
-    const ran = await ra(["look", "inert-dialog", "--at", "desktop", "--json"], copy);
+    const ran = await vlint(["look", "inert-dialog", "--at", "desktop", "--json"], copy);
     assert.equal(ran.status, 0, ran.err);
     const [look] = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
     assert.ok(
@@ -542,7 +542,7 @@ describe("ra look", () => {
   });
 
   test("prints text for a path, and what --then returns", async () => {
-    const ran = await ra(["look", "/tricky", "--then", "return await page.title()"]);
+    const ran = await vlint(["look", "/tricky", "--then", "return await page.title()"]);
     assert.equal(ran.status, 0, ran.err);
     assert.match(ran.out, /^tricky at desktop \(1440×900\)/u);
     assert.match(ran.out, /returned\n {2}Fixture — Tricky but fine/u);
@@ -550,7 +550,7 @@ describe("ra look", () => {
   });
 
   test("takes --at more than once", async () => {
-    const ran = await ra(["look", "home", "--at", "phone", "--at", "desktop", "--json"]);
+    const ran = await vlint(["look", "home", "--at", "phone", "--at", "desktop", "--json"]);
     assert.equal(ran.status, 0, ran.err);
     const { looks } = JSON.parse(ran.out) as { looks: Observation[] };
     assert.deepEqual(looks.map((look) => look.view), ["phone", "desktop"]);
@@ -561,12 +561,12 @@ describe("ra look", () => {
     const rows = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
     writeFileSync(join(project, "index.html"), html("Rows", `<ul>${rows.map((row) => `<li style="color: #b9bdc7">Row ${row}</li>`).join("")}</ul>`));
     writeFileSync(
-      join(project, "ra.config.ts"),
+      join(project, "vlint.config.ts"),
       `import { defineConfig } from ${JSON.stringify(index)};
 export default defineConfig({ app: { static: "." }, views: ["desktop"], states: { rows: "/" } });
 `,
     );
-    const said = await ra(["look", "rows"], project, 120_000);
+    const said = await vlint(["look", "rows"], project, 120_000);
     assert.equal(said.status, 0, said.err);
     const findings = said.out.slice(0, said.out.indexOf("\n\noutline"));
     assert.match(findings, /\n12 findings\n/u);
@@ -574,11 +574,11 @@ export default defineConfig({ app: { static: "." }, views: ["desktop"], states: 
     assert.match(findings, /"Row ten" has 1\.9:1 contrast \(#b9bdc7 on #ffffff\); text this size needs 4\.5:1\.\n.*\n {12}2 more texts have the same colours\. --json lists every one\.$/u);
     assert.doesNotMatch(findings, /Row eleven|Row twelve/u);
     // The check says the same, and still fails on all twelve.
-    const checked = await ra(["check"], project, 120_000);
+    const checked = await vlint(["check"], project, 120_000);
     assert.equal(checked.status, 1, checked.err);
     assert.match(checked.out, / {12}2 more texts have the same colours\. --json lists every one\.\n/u);
     assert.match(checked.out, /12 findings in 1 of 1 state\./u);
-    const data = await ra(["look", "rows", "--json"], project, 120_000);
+    const data = await vlint(["look", "rows", "--json"], project, 120_000);
     assert.equal(data.status, 0, data.err);
     const [look] = (JSON.parse(data.out) as { looks: Observation[] }).looks;
     assert.deepEqual(look!.findings.map((finding) => finding.kind), Array.from({ length: 12 }, () => "contrast"));
@@ -588,7 +588,7 @@ export default defineConfig({ app: { static: "." }, views: ["desktop"], states: 
   test("looks at an app that is already running, without a config", async () => {
     const app: RunningApp = await serveStatic(site);
     try {
-      const ran = await ra(["look", `${app.origin}/broken`, "--at", "narrow", "--json"], scratch);
+      const ran = await vlint(["look", `${app.origin}/broken`, "--at", "narrow", "--json"], scratch);
       assert.equal(ran.status, 0, ran.err);
       const [look] = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
       assert.equal(look!.viewport.width, 320);
@@ -599,7 +599,7 @@ export default defineConfig({ app: { static: "." }, views: ["desktop"], states: 
   });
 
   test("says how to name a state that does not exist, and exits 2", async () => {
-    const ran = await ra(["look", "nowhere"]);
+    const ran = await vlint(["look", "nowhere"]);
     assert.equal(ran.status, 2);
     assert.match(ran.err, /There is no state named "nowhere"\. The states are: home, tricky, dialog, inert-dialog, slow-icon, docked, noscript, tricky-without-scripts, tricky-after-a-jump, broken, sliver, chrome, short-footer, pinned, pinned-after-steps, locked-after-steps, menu, refused, untitled, strict, plain, mislabeled, outage, faulty, leave, detours\./u);
   });
@@ -629,7 +629,7 @@ describe("the closed world", () => {
       writeFileSync(join(copy, "mixed.html"), html("Mixed", `<script src="/hop"></script><script src="http://localhost:${port}/direct.js"></script>`));
       writeFileSync(join(copy, "refused.html"), html("Refused", '<script src="/dead"></script>'));
       writeFileSync(
-        join(copy, "ra.config.ts"),
+        join(copy, "vlint.config.ts"),
         `import { defineConfig } from ${JSON.stringify(index)};
 export default defineConfig({
   app: { static: "." },
@@ -658,7 +658,7 @@ export default defineConfig({
 });
 `,
       );
-      const ran = await ra(["check", "--json"], copy);
+      const ran = await vlint(["check", "--json"], copy);
       assert.equal(ran.status, 1, ran.err);
       const found = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
       const said = (state: string, kind: string) =>
@@ -677,7 +677,7 @@ export default defineConfig({
       assert.deepEqual(kinds(found, "slip", "desktop"), ["outside"]);
       assert.match(
         said("slip", "outside")[0]!,
-        /^A redirect from \/slip took the page to http:\/\/localhost:\d+\/secret, which its world does not allow, and the request went through, because localhost:\d+ is allowed, and ra can stop a redirect only by its host\. Give \/slip a reply that does not redirect there, or allow that address too\.$/u,
+        /^A redirect from \/slip took the page to http:\/\/localhost:\d+\/secret, which its world does not allow, and the request went through, because localhost:\d+ is allowed, and vlint can stop a redirect only by its host\. Give \/slip a reply that does not redirect there, or allow that address too\.$/u,
       );
 
       assert.deepEqual(kinds(found, "gone", "desktop"), ["load"]);
@@ -687,14 +687,14 @@ export default defineConfig({
       assert.deepEqual(kinds(found, "pixel", "desktop"), ["outside"]);
       assert.equal(
         said("pixel", "outside")[0],
-        "A redirect from /pixel took the page's request for an image to /track/p.png, which its world blocks, and the request went through, because it is on the app's own address, and ra can stop a redirect only by its host. Give /pixel a reply that does not redirect there, or block /pixel too.",
+        "A redirect from /pixel took the page's request for an image to /track/p.png, which its world blocks, and the request went through, because it is on the app's own address, and vlint can stop a redirect only by its host. Give /pixel a reply that does not redirect there, or block /pixel too.",
       );
 
       assert.deepEqual(kinds(found, "mixed", "desktop"), ["outside", "outside"]);
       const [through, asked] = said("mixed", "outside");
       assert.match(
         through!,
-        /^A redirect from \/hop took the page's request for a script to http:\/\/localhost:\d+\/hopped\.js, which its world does not allow, and the request went through, because localhost:\d+ is allowed in another state's world, and the states share one browser, and ra can stop a redirect only by its host\./u,
+        /^A redirect from \/hop took the page's request for a script to http:\/\/localhost:\d+\/hopped\.js, which its world does not allow, and the request went through, because localhost:\d+ is allowed in another state's world, and the states share one browser, and vlint can stop a redirect only by its host\./u,
         "what went through comes first, apart from what was stopped on the same host",
       );
       assert.match(asked!, /^The page asked localhost:\d+ for a script \(GET http:\/\/localhost:\d+\/direct\.js\); nothing in its world answers\./u);
@@ -702,7 +702,7 @@ export default defineConfig({
       assert.deepEqual(kinds(found, "refused", "desktop"), ["outside"]);
       assert.equal(
         said("refused", "outside")[0],
-        `A redirect from /dead took the page's request for a script to http://localhost:${dead}/dead.js, which its world does not allow, and the request went through, because localhost:${dead} is allowed, and ra can stop a redirect only by its host. Give /dead a reply that does not redirect there, or allow that address too.`,
+        `A redirect from /dead took the page's request for a script to http://localhost:${dead}/dead.js, which its world does not allow, and the request went through, because localhost:${dead} is allowed, and vlint can stop a redirect only by its host. Give /dead a reply that does not redirect there, or allow that address too.`,
       );
 
       assert.deepEqual(
@@ -730,7 +730,7 @@ export default defineConfig({
       }
       try {
         const port = (app.address() as AddressInfo).port;
-        const ran = await ra(["look", `http://${name}:${port}/`, "--at", "desktop", "--json"], scratch);
+        const ran = await vlint(["look", `http://${name}:${port}/`, "--at", "desktop", "--json"], scratch);
         assert.equal(ran.status, 0, ran.err);
         const [look] = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
         assert.deepEqual(look!.findings, []);
@@ -744,7 +744,7 @@ export default defineConfig({
 
   test("forgets the requests that a reload cancelled", async () => {
     // The page asks its app for something that takes a minute, and the state reloads the page first. The browser
-    // cancels the request, and under playwright-core 1.62 nothing says so; ra must not wait on it.
+    // cancels the request, and under playwright-core 1.62 nothing says so; vlint must not wait on it.
     const project = mkdtempSync(join(scratch, "reloaded-"));
     const page = html("Reloaded", '<button type="button" id="ask">Ask</button><script>ask.onclick = () => fetch("/slow").catch(() => {});</script>');
     writeFileSync(
@@ -761,7 +761,7 @@ createServer((request, response) => {
 `,
     );
     writeFileSync(
-      join(project, "ra.config.ts"),
+      join(project, "vlint.config.ts"),
       `import { defineConfig } from ${JSON.stringify(index)};
 export default defineConfig({
   app: { command: ${JSON.stringify(`"${process.execPath}" server.mjs {port}`)} },
@@ -779,7 +779,7 @@ export default defineConfig({
 });
 `,
     );
-    const ran = await ra(["check", "--json"], project, 120_000);
+    const ran = await vlint(["check", "--json"], project, 120_000);
     assert.ok(ran.out.startsWith("{"), ran.err);
     const [look] = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
     assert.deepEqual(look!.findings.map((finding) => `${finding.kind}: ${finding.message}`), []);
@@ -811,7 +811,7 @@ export default defineConfig({
       const port = (deployment.address() as AddressInfo).port;
       const project = mkdtempSync(join(scratch, "deployed-"));
       writeFileSync(
-        join(project, "ra.config.ts"),
+        join(project, "vlint.config.ts"),
         `import { defineConfig } from ${JSON.stringify(index)};
 export default defineConfig({
   views: ["desktop"],
@@ -820,9 +820,9 @@ export default defineConfig({
 });
 `,
       );
-      // A name under .localhost reaches this machine, but ra does not count it as
+      // A name under .localhost reaches this machine, but vlint does not count it as
       // one of the machine's own names, so it treats the app as a deployment.
-      const ran = await ra(["look", `http://app.localhost:${port}/`, "--json"], project);
+      const ran = await vlint(["look", `http://app.localhost:${port}/`, "--json"], project);
       assert.equal(ran.status, 0, ran.err);
       const [look] = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
       assert.deepEqual(look!.findings.map((finding) => finding.kind).sort(), ["outside", "outside", "request"]);
@@ -832,34 +832,34 @@ export default defineConfig({
         "GET https://cdn.example.test/widget.js has a reply, but the page reached it through a redirect from /widget.js, which the browser follows by itself, so the request failed. No reply stands in for /widget.js on a deployment, so block /widget.js, or look at the app on this machine, where /widget.js can have the reply.",
       );
       assert.deepEqual(said("outside"), [
-        "A redirect from /go.js took the page's request for a script to /ph/e.js, which its world blocks, and the request went through, because it is on the app's own address, and ra can stop a redirect only by its host. Block /go.js too.",
+        "A redirect from /go.js took the page's request for a script to /ph/e.js, which its world blocks, and the request went through, because it is on the app's own address, and vlint can stop a redirect only by its host. Block /go.js too.",
         "A redirect from /out.js tried to take the page's request for a script to https://elsewhere.example.test/out.js, which is not in its world, and was stopped. The browser follows redirects by itself, so a reply for elsewhere.example.test cannot answer it. List elsewhere.example.test under block to stop it quietly, or under allow to let it through; no reply stands in for /out.js on a deployment.",
       ]);
       assert.ok(seen.includes("/ph/e.js"), "the blocked path went through, as the finding says");
 
-      // Pointed at an address the site redirects away from, ra says which address to look at.
-      const moved = await ra(["look", `http://app.localhost:${port}/moved`, "--json"], project);
+      // Pointed at an address the site redirects away from, vlint says which address to look at.
+      const moved = await vlint(["look", `http://app.localhost:${port}/moved`, "--json"], project);
       assert.equal(moved.status, 0, moved.err);
       const [away] = (JSON.parse(moved.out) as { looks: Observation[] }).looks;
       const there = `http://www.app.localhost:${port}`;
       assert.deepEqual(away!.findings.map((finding) => finding.kind), ["load", "outside"]);
       assert.match(
         away!.findings[0]!.message,
-        new RegExp(`^The page did not load, because a redirect from /moved took it to ${there.replaceAll(".", "\\.")}/, the same site at another address, which ra does not count as the app \\(net::ERR_\\w+ at \\S+\\)\\. Look at ${there.replaceAll(".", "\\.")} instead\\.$`, "u"),
+        new RegExp(`^The page did not load, because a redirect from /moved took it to ${there.replaceAll(".", "\\.")}/, the same site at another address, which vlint does not count as the app \\(net::ERR_\\w+ at \\S+\\)\\. Look at ${there.replaceAll(".", "\\.")} instead\\.$`, "u"),
       );
       assert.equal(
         away!.findings[1]!.message,
-        `A redirect from /moved tried to take the page to ${there}/. That is the same site at another address, which ra does not count as the app, so it was stopped. Look at ${there} instead.`,
+        `A redirect from /moved tried to take the page to ${there}/. That is the same site at another address, which vlint does not count as the app, so it was stopped. Look at ${there} instead.`,
       );
 
       // When the page loads, the other address is not the one to look at: one script from there gets the usual advice.
-      const loads = await ra(["look", `http://app.localhost:${port}/loads`, "--json"], project);
+      const loads = await vlint(["look", `http://app.localhost:${port}/loads`, "--json"], project);
       assert.equal(loads.status, 0, loads.err);
       const [stays] = (JSON.parse(loads.out) as { looks: Observation[] }).looks;
       assert.deepEqual(
         stays!.findings.map((finding) => finding.message),
         [
-          `A redirect from /www.js tried to take the page's request for a script to ${there}/www.js. That is the same site at another address, which ra does not count as the app, so it was stopped. List www.app.localhost:${port} under block to stop it quietly, or under allow to let it through; no reply stands in for /www.js on a deployment.`,
+          `A redirect from /www.js tried to take the page's request for a script to ${there}/www.js. That is the same site at another address, which vlint does not count as the app, so it was stopped. List www.app.localhost:${port} under block to stop it quietly, or under allow to let it through; no reply stands in for /www.js on a deployment.`,
         ],
       );
     } finally {
@@ -869,19 +869,19 @@ export default defineConfig({
   });
 });
 
-describe("ra snap and ra diff", () => {
+describe("vlint snap and vlint diff", () => {
   test("say what a change did", async () => {
     const copy = copySite();
-    const snapped = await ra(["snap", "home", "--at", "desktop"], copy);
+    const snapped = await vlint(["snap", "home", "--at", "desktop"], copy);
     assert.equal(snapped.status, 0, snapped.err);
     appendFileSync(join(copy, "site.css"), "\n.card h3 { font-size: 30px; }\n");
-    const ran = await ra(["diff", "home", "--at", "desktop", "--json"], copy);
+    const ran = await vlint(["diff", "home", "--at", "desktop", "--json"], copy);
     assert.equal(ran.status, 0, ran.err);
     const [change] = (JSON.parse(ran.out) as { changes: Array<{ changed: boolean; lines: string[]; picture: string | null }> }).changes;
     assert.ok(change!.changed);
     assert.ok(change!.lines.some((line) => /^resized: .*taller/u.test(line)), change!.lines.join("\n"));
     assert.ok(change!.picture !== null && existsSync(change!.picture));
-    const same = await ra(["diff", "home", "--at", "desktop"], copy);
+    const same = await vlint(["diff", "home", "--at", "desktop"], copy);
     assert.match(same.out, /resized/u);
   });
 });
@@ -930,7 +930,7 @@ describe("custom theme views", () => {
 `,
     );
     writeFileSync(
-      join(project, "ra.config.ts"),
+      join(project, "vlint.config.ts"),
       `import { defineConfig } from ${JSON.stringify(index)};
 export default defineConfig({
   app: { static: "." },
@@ -945,7 +945,7 @@ export default defineConfig({
 });
 `,
     );
-    const ran = await ra(["check", "--json"], project);
+    const ran = await vlint(["check", "--json"], project);
     assert.equal(ran.status, 1, ran.err);
     const found = (JSON.parse(ran.out) as { looks: Observation[] }).looks;
 
@@ -977,9 +977,9 @@ export default defineConfig({
   });
 });
 
-describe("ra doctor", () => {
+describe("vlint doctor", () => {
   test("starts and closes the browser", async () => {
-    const ran = await ra(["doctor", "--json"]);
+    const ran = await vlint(["doctor", "--json"]);
     assert.equal(ran.status, 0, ran.err);
     const report = JSON.parse(ran.out) as { ok: boolean; receipt: { version: string }; closedWorld: boolean | null };
     assert.equal(report.ok, true);

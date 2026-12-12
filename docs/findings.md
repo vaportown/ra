@@ -2,11 +2,11 @@
 
 Every finding is a sentence: what is wrong, which element, and by how much. Each one carries a `kind`, a `message`, a short description of the element (`where`) and a CSS selector for it (`selector`); `--json` prints all four.
 
-ra's first duty is to stay quiet on pages that are fine. Each check below lists what it deliberately leaves alone. A false alarm on a correct page is a bug in ra: please report it with the smallest page that shows it.
+vlint's first duty is to stay quiet on pages that are fine. Each check below lists what it deliberately leaves alone. A false alarm on a correct page is a bug in vlint: please report it with the smallest page that shows it.
 
 Nothing behind an open modal dialog is judged. Behind a `<dialog>` opened with `showModal()`, or one marked `aria-modal="true"`, that is everything outside it. Some component libraries leave `aria-modal` off and shut the rest of the page out with `inert` or `aria-hidden="true"` instead. Behind a dialog like that, what is shut out is left alone, and what stays open, such as a toast, is still judged.
 
-`ra check` folds the same finding at several views into one line and names the views only when it does not show at all of them: `[phone, phone.dark]`.
+`vlint check` folds the same finding at several views into one line and names the views only when it does not show at all of them: `[phone, phone.dark]`.
 
 ## Layout
 
@@ -16,7 +16,7 @@ The page scrolls sideways at this view. The message names up to three elements t
 
 - Measured against the layout viewport, so a touch view that zooms out to fit a too-wide page is still caught.
 - Fixed-position elements are not blamed.
-- Not reported when `ra look --in` narrows the look to part of the page.
+- Not reported when `vlint look --in` narrows the look to part of the page.
 
 ### `cut-off`
 
@@ -94,12 +94,12 @@ A heading inside a horizontal flex or grid header row is pushed far below the to
 
 A sticky or fixed top header or navigation bar sits `3px` to `48px` below the top edge of the viewport without an opaque top shield, so scrolled page content slices through and peeks above the bar.
 
-- Measured during `ra`'s scroll pass by hit-testing the gap between `y = 0` and the top of the sticky bar once the page has scrolled.
+- Measured during `vlint`'s scroll pass by hit-testing the gap between `y = 0` and the top of the sticky bar once the page has scrolled.
 - Left alone: top bars flush at `top: 0`, floating top bars wrapped in or masked by an opaque top rail, non-scrolling pages, and narrow floating pills.
 
 ### `covered`
 
-Something sits over the centre of a control, so a click or tap there would land on that instead. ra hit-tests each control in view while it scrolls through the page.
+Something sits over the centre of a control, so a click or tap there would land on that instead. vlint hit-tests each control in view while it scrolls through the page.
 
 - Left alone: a label covering its own input; checkbox, radio, file and range inputs, which custom controls often draw over on purpose; and controls that are nearly transparent.
 - Left alone: controls under an open dialog or popover, a menu, listbox or dialog that floats over the page (positioned absolute or fixed), or the panel that an expanded control has opened. Covering them is what it is there for. A menu bar or a list that is part of the page is judged like anything else, and so is a panel that holds its own expanded control, such as a sidebar with the button that hides it.
@@ -113,11 +113,11 @@ Something sits over the centre of a control, so a click or tap there would land 
 
 Text is too pale against what is really behind it, by the WCAG AA ratios: 4.5:1, or 3:1 for large text (24px, or 18.66px bold).
 
-ra photographs the page twice, once as it is and once with every glyph made transparent (including SVG `<text>` and `<tspan>` fills). The second picture is the true background under each line of text, whatever painted it: a gradient, a photo, an overlay or a blend. Contrast is computed from those pixels, so it is right where CSS-based checkers have to guess, including near-invisible dark-on-dark text and inline SVG chart labels. The glyphs are hidden by a stylesheet that the page's Content-Security-Policy does not govern, so a strict policy neither keeps them showing nor logs an error of ra's.
+vlint photographs the page twice, once as it is and once with every glyph made transparent (including SVG `<text>` and `<tspan>` fills). The second picture is the true background under each line of text, whatever painted it: a gradient, a photo, an overlay or a blend. Contrast is computed from those pixels, so it is right where CSS-based checkers have to guess, including near-invisible dark-on-dark text and inline SVG chart labels. The glyphs are hidden by a stylesheet that the page's Content-Security-Policy does not govern, so a strict policy neither keeps them showing nor logs an error of vlint's.
 
 - Left alone: text under an open popup that paints a background, text under a nearly opaque cover (90% or more), and the part of a line that its scrolling box shows none of. A fainter veil, a frame, a shadow or a decorative picture over text lets the text show, so its contrast is still measured.
 - Left alone: HTML text inside a picture (`role="img"`) that holds nothing Tab reaches, whose look is the picture's business. SVG `<text>` and `<tspan>` labels inside an `<svg aria-hidden="true">` or `<svg role="img">` chart are still checked for contrast unless hidden or wrapped inside an outer HTML `role="img"`.
-- On touch views, both pictures keep the layout for a finger that ra measured, although the browser matches a mouse while it photographs beyond the screen.
+- On touch views, both pictures keep the layout for a finger that vlint measured, although the browser matches a mouse while it photographs beyond the screen.
 - Left alone: text off the screen where a fixed layer lies, as it does when steps leave the page scrolled or a fixed layer is moved off the screen. The pictures paint the layer there, although the screen never shows it over that text.
 - One faint colour is often used in many places, and each text that uses it is a finding. The printed report names the first ten texts that share the same colours and counts the rest, so that one colour does not bury the other findings. The count of findings, the exit code and `--json` leave none out.
 
@@ -166,13 +166,13 @@ The console logged an error, or an exception went uncaught. Repeats are counted.
 
 ### `request`
 
-A request failed or answered 4xx/5xx. An error the world was told to give is the state you asked for, not a finding. A reply function that throws is one, since the world itself is broken; the page gets a 500 and the message carries the error. So is a reply for an address that the page reaches only through a redirect: the browser follows redirects by itself and never asks for it. Give the reply to the address that redirects. Against a deployment no reply stands in for the deployment's own paths, so there the message suggests blocking that address instead. In a state with `javascript: false`, the browser refuses every script the page asks for, preloads included, and names the refusal `csp` though no policy is involved; ra leaves those out. Anything else a policy refuses is still reported.
+A request failed or answered 4xx/5xx. An error the world was told to give is the state you asked for, not a finding. A reply function that throws is one, since the world itself is broken; the page gets a 500 and the message carries the error. So is a reply for an address that the page reaches only through a redirect: the browser follows redirects by itself and never asks for it. Give the reply to the address that redirects. Against a deployment no reply stands in for the deployment's own paths, so there the message suggests blocking that address instead. In a state with `javascript: false`, the browser refuses every script the page asks for, preloads included, and names the refusal `csp` though no policy is involved; vlint leaves those out. Anything else a policy refuses is still reported.
 
 ### `outside`
 
 A request left the app and nothing in the world answers it. The page asked an outside host for something, a redirect tried to leave, or the app's server asked one of its upstream stand-ins for something with no reply. The message says which host to give a reply, or to list under `allow` or `block`.
 
-For a redirect, the message names the address that redirected, because that is the one a reply can answer. ra stops a redirect by its host, so some hops go through: to an allowed host at an address its rule leaves out, to a path on the app that is under `block`, or to a host that only another state allows, since the states of a run share one browser. The message then says that the request went through, and why. A hop counts as stopped only when the closed world stopped it, since the browser lets through only the app's own address and the hosts the run allows; one it let through that then failed, such as at a port where nothing listens, is reported as going through. On a deployment, a redirect to the same site at another address, on https or with or without `www.`, is stopped like any other. When it took the page itself and the page did not load, the message says to look at that address instead; for anything else, it gives the usual advice to list that address under allow or block. Hops that went through are reported first, apart from the ones that were stopped.
+For a redirect, the message names the address that redirected, because that is the one a reply can answer. vlint stops a redirect by its host, so some hops go through: to an allowed host at an address its rule leaves out, to a path on the app that is under `block`, or to a host that only another state allows, since the states of a run share one browser. The message then says that the request went through, and why. A hop counts as stopped only when the closed world stopped it, since the browser lets through only the app's own address and the hosts the run allows; one it let through that then failed, such as at a port where nothing listens, is reported as going through. On a deployment, a redirect to the same site at another address, on https or with or without `www.`, is stopped like any other. When it took the page itself and the page did not load, the message says to look at that address instead; for anything else, it gives the usual advice to list that address under allow or block. Hops that went through are reported first, apart from the ones that were stopped.
 
 ### `load`
 
@@ -182,7 +182,7 @@ The page did not load: a network error, a timeout, or a navigation the closed wo
 
 Requests were still open when the settle time ran out (5 seconds by default). Usually a long poll, a stream or a request that never answers. A request the page started late, such as a picture that a live animation brought into view, gets as long as the first ones had, so only a request open for the whole settle time is reported. Give it a reply in the world, or block it. The browser's own fetch of the tab's icon is not waited for, since nothing on the page waits for it either; what it answers is still judged. A new document cancels what the old one still had open, so a reload in a state's steps leaves nothing loading behind it.
 
-Or the page stopped answering: ra's own checks on it, its pictures of it, or its wait for the page to settle, did not finish within the project's `timeout` (30 seconds by default) plus the few seconds those waits take by design, usually because a script keeps the page busy. The message says what ra was doing. What the checks found before then is still reported; the look stops there, and the run goes on with the next one.
+Or the page stopped answering: vlint's own checks on it, its pictures of it, or its wait for the page to settle, did not finish within the project's `timeout` (30 seconds by default) plus the few seconds those waits take by design, usually because a script keeps the page busy. The message says what vlint was doing. What the checks found before then is still reported; the look stops there, and the run goes on with the next one.
 
 ### `expect` and `steps`
 
@@ -201,4 +201,4 @@ accept: [
 ],
 ```
 
-`match` is text or a pattern the finding's message or element must contain. Without it, every finding of that kind is accepted, which is rarely what you want. Accepted findings still print, with their reason, but do not fail `ra check`. When every state is checked, `ra check` names the accept entries that matched nothing, so they do not outlive the problem.
+`match` is text or a pattern the finding's message or element must contain. Without it, every finding of that kind is accepted, which is rarely what you want. Accepted findings still print, with their reason, but do not fail `vlint check`. When every state is checked, `vlint check` names the accept entries that matched nothing, so they do not outlive the problem.

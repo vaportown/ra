@@ -71,7 +71,7 @@ export default defineConfig({
     // A short page whose footer sits stranded halfway down the screen above empty page background.
     "short-footer": { url: "/short-footer", views: ["desktop"] },
     // Controls that stay put under a bar that stays put too: a scroll never brings them clear, so they are
-    // covered, whether ra scrolls the page or steps leave it where it is.
+    // covered, whether vlint scrolls the page or steps leave it where it is.
     pinned: { url: "/pinned", views: ["phone"] },
     "pinned-after-steps": {
       url: "/pinned",
@@ -93,7 +93,7 @@ export default defineConfig({
     // Scripts off too, but here the page's own policy refuses its stylesheet, which is.
     refused: { url: "/refused", views: ["desktop"], javascript: false },
     untitled: { url: "/untitled", views: ["phone"] },
-    // A strict Content-Security-Policy, which ra's own looking must not trip.
+    // A strict Content-Security-Policy, which vlint's own looking must not trip.
     strict: { url: "/strict", views: ["desktop"], note: "Two pale lines, one in a shadow root, on a page that allows no inline style." },
     // Plain text has no title or viewport to give, and is not faulted for it.
     plain: { url: "/gone.txt", views: ["phone"] },
@@ -127,7 +127,7 @@ export default defineConfig({
       world: { replies: { "GET /leave": { status: 302, headers: { location: "https://example.com/" } } } },
     },
     // The browser follows redirects by itself, so routing never sees where
-    // they lead. The world still stops each hop, and ra says which rule
+    // they lead. The world still stops each hop, and vlint says which rule
     // could not apply: the block holds quietly, the reply cannot answer.
     detours: {
       url: "/detours",

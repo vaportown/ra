@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 // Converts a built site/dist directory into canonical redirect stubs for GitHub Pages,
-// so any visit to *.github.io/ra/... lands on the canonical https://vapor.town/ra/... URL
+// so any visit to *.github.io/vlint/... lands on the canonical https://vapor.town/vlint/... URL
 // without duplicating pages in search engines.
 
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -36,16 +36,16 @@ for (const file of htmlFiles) {
     <meta name="robots" content="noindex" />
     <link rel="canonical" href="${dest}" />
     <meta http-equiv="refresh" content="0; url=${dest}" />
-    <title>ra has moved to vapor.town/ra</title>
+    <title>vlint has moved to vapor.town/vlint</title>
     <script>location.replace(${JSON.stringify(dest)} + location.search + location.hash);</script>
   </head>
   <body>
-    <p>ra documentation now lives at <a href="${dest}">${dest}</a>.</p>
+    <p>vlint documentation now lives at <a href="${dest}">${dest}</a>.</p>
   </body>
 </html>
 `;
   writeFileSync(file, html, "utf8");
 }
 
-// Disallow indexing of the deprecated github.io mirror so search engines consolidate on vapor.town/ra.
+// Disallow indexing of the deprecated github.io mirror so search engines consolidate on vapor.town/vlint.
 writeFileSync(join(out, "robots.txt"), "User-agent: *\nDisallow: /\n", "utf8");
