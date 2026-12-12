@@ -36,9 +36,9 @@ jobs:
       - name: Import the built package
         run: |
           node --input-type=module -e '
-            const ra = await import("./dist/index.js");
+            const vlint = await import("./dist/index.js");
             for (const name of ["defineConfig", "openBrowser", "closeWorld", "observe", "inspectPage", "compareLooks"]) {
-              if (typeof ra[name] !== "function") throw new Error("dist/index.js does not export " + name);
+              if (typeof vlint[name] !== "function") throw new Error("dist/index.js does not export " + name);
             }'
       - name: Verify the tree is unchanged
         run: |

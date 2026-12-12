@@ -1,8 +1,8 @@
-# From Direct to ra
+# From Direct to vlint
 
 [Direct](https://github.com/vaportown/direct) gave each state of an app its own URL, with the real interface running on fixture data behind a port the app owned. A browser agent could open the signed-in, empty or mid-error state and get the same page every time. It reached version 0.7.29 and has since been retired.
 
-ra keeps Direct's core idea and drops nearly everything built around it. This page records the judgement, so that the next tool does not grow back what was cut.
+vlint keeps Direct's core idea and drops nearly everything built around it. This page records the judgement, so that the next tool does not grow back what was cut.
 
 ## What Direct got right
 
@@ -12,7 +12,7 @@ ra keeps Direct's core idea and drops nearly everything built around it. This pa
 - **Fail closed.** Its fetch firewall stopped requests the scenario did not expect, so a fixture run could not quietly reach a live system.
 - **Stated limits.** Coverage claims said whether a check touched fixtures or the real system, and the docs said that a fixture run does not test what the fixtures replace.
 
-ra keeps all five.
+vlint keeps all five.
 
 ## What it got wrong
 
@@ -24,22 +24,22 @@ ra keeps all five.
 
 **Its output was evidence, not feedback.** Coverage claims and archived evidence suit an audit. An agent in the middle of an edit loop needs one sentence instead: "the Subscribe button is cut off on the right by its own box at 390px".
 
-## What ra does instead
+## What vlint does instead
 
-| Direct | ra |
+| Direct | vlint |
 | --- | --- |
 | An app-owned port, adapters and a second build | Nothing in the app. The world is faked at the network edge: browser requests are routed, and server-side calls go to loopback stand-ins whose addresses the app gets from its start command. |
-| A scenario registry inside the app | `states` in `ra.config.ts`, each a URL plus a world. |
-| `window.__direct` readiness probe | ra waits for the page to go quiet, plus an optional `ready` selector. |
+| A scenario registry inside the app | `states` in `vlint.config.ts`, each a URL plus a world. |
+| `window.__direct` readiness probe | vlint waits for the page to go quiet, plus an optional `ready` selector. |
 | A verifier per consumer | Built-in findings: layout, contrast measured from pixels, covered and small targets, names, images, console, requests, the world. |
 | Coverage claims and evidence archives | Sentences, an outline, a layout sketch and picture paths. `--json` when a tool wants data. |
-| A fetch firewall inside the page | Context-level routing. Beneath it, a proxy that refuses whatever routing never sees, such as redirect hops, IP addresses and WebRTC, and `ra doctor` to prove it holds. It also holds against deployments. |
+| A fetch firewall inside the page | Context-level routing. Beneath it, a proxy that refuses whatever routing never sees, such as redirect hops, IP addresses and WebRTC, and `vlint doctor` to prove it holds. It also holds against deployments. |
 | Any browser tool | One provisioned Chromium, launched one way, verified over CDP, with a receipt. |
 
-ra is about 6,000 lines.
+vlint is about 6,000 lines.
 
-## What ra gives up
+## What vlint gives up
 
-- **Setup that is not HTTP.** Direct's port could fake device permissions or native modules. ra fakes what crosses the network, plus storage, cookies and the clock. If a state depends on something else, the app has to offer a browser-reachable way to set it, or the state has to reach it with `steps`.
-- **Arbitrary browser tools.** Direct served pages to whatever drove the browser. ra drives Chromium itself, so that it can say what is wrong. Other tools can still open the same URLs with `ra look --then`, or with the library exports.
-- **Coverage as a ledger.** ra does not keep a record of what was exercised. `ra check` passes or fails on what is wrong now. Bookkeeping about tests is not the same as knowing the interface works.
+- **Setup that is not HTTP.** Direct's port could fake device permissions or native modules. vlint fakes what crosses the network, plus storage, cookies and the clock. If a state depends on something else, the app has to offer a browser-reachable way to set it, or the state has to reach it with `steps`.
+- **Arbitrary browser tools.** Direct served pages to whatever drove the browser. vlint drives Chromium itself, so that it can say what is wrong. Other tools can still open the same URLs with `vlint look --then`, or with the library exports.
+- **Coverage as a ledger.** vlint does not keep a record of what was exercised. `vlint check` passes or fails on what is wrong now. Bookkeeping about tests is not the same as knowing the interface works.

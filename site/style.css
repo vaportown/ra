@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT */
 
 /*
- * ra's site, in the instrument language of dawnav.com: one paper, one ink, one hairline where a line is needed,
+ * vlint's site, in the instrument language of dawnav.com: one paper, one ink, one hairline where a line is needed,
  * Funnel Display for headings, the system sans for text and the system mono for code. Colours come from the tokens
  * below and nothing else names one. No shadows, gradients or motion: state changes are instant.
  */
@@ -109,7 +109,7 @@ img {
 }
 
 /* ---- Labels and keys: the site's own names for things in small capitals, quiet at rest and full ink under a
-   pointer. Words from the copy are never set in capitals, since ra is always written in small letters: they take
+   pointer. Words from the copy are never set in capitals, since vlint is always written in small letters: they take
    `.title`, and a file's name takes `.file`. */
 
 .label,
@@ -575,12 +575,12 @@ img {
   overflow-wrap: anywhere;
 }
 
-/* In a comparison, the other options are quiet and ra's own column is in ink. */
-.prose table:has(.ra) td:not(:first-child, .ra) {
+/* In a comparison, the other options are quiet and vlint's own column is in ink. */
+.prose table:has(.vlint) td:not(:first-child, .vlint) {
   color: var(--ink2);
 }
 
-.prose td.ra {
+.prose td.vlint {
   font-weight: 500;
 }
 

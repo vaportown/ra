@@ -4,7 +4,7 @@
 /**
  * The one place that starts a browser.
  *
- * ra only drives the Chromium that the project's own pinned Playwright
+ * vlint only drives the Chromium that the project's own pinned Playwright
  * installed. It refuses an installed, auto-updating Chrome, launches with one
  * merged `--disable-features` switch, checks the command line the browser is
  * really running with, and hands back a receipt.
@@ -82,7 +82,7 @@ export interface Playwright {
 
 /** Finds playwright-core's manifest from a directory: directly, or as part of `playwright` or `@playwright/test`. */
 function findCore(base: string): string | null {
-  const from = (directory: string) => createRequire(join(directory, "ra-resolve.cjs"));
+  const from = (directory: string) => createRequire(join(directory, "vlint-resolve.cjs"));
   const attempt = (directory: string, name: string): string | null => {
     try {
       return from(directory).resolve(`${name}/package.json`);
@@ -103,7 +103,7 @@ function findCore(base: string): string | null {
 
 /**
  * Loads the project's own Playwright, so the browser that runs is the one the
- * project pinned. Falls back to a copy installed next to ra.
+ * project pinned. Falls back to a copy installed next to vlint.
  */
 export function loadPlaywright(from: string = process.cwd()): Playwright {
   for (const base of [from, import.meta.dirname]) {
@@ -126,7 +126,7 @@ export function rejectInstalledChrome(path: string): void {
     || /\/opt\/google\/chrome(?:-beta|-unstable)?\//u.test(normal)
     || /\/google\/chrome(?: beta| dev| sxs)?\/application\//u.test(normal)
   ) {
-    throw new BrowserPolicyError(`Refusing the installed Google Chrome at ${path}. ra only runs the browser Playwright provisioned.`);
+    throw new BrowserPolicyError(`Refusing the installed Google Chrome at ${path}. vlint only runs the browser Playwright provisioned.`);
   }
 }
 
@@ -237,7 +237,7 @@ export function checkCommandLine(argv: readonly string[], executable: string, fe
  * and exits. Hardcoded lists go stale with every Playwright release.
  */
 export async function defaultArguments(playwright: Playwright, options: { fresh?: boolean } = {}): Promise<string[]> {
-  const cacheFile = join(playwright.root, "..", ".cache", "ra", `chromium-arguments-${playwright.version}.json`);
+  const cacheFile = join(playwright.root, "..", ".cache", "vlint", `chromium-arguments-${playwright.version}.json`);
   if (options.fresh !== true) {
     try {
       const cached = JSON.parse(readFileSync(cacheFile, "utf8")) as unknown;
@@ -246,11 +246,11 @@ export async function defaultArguments(playwright: Playwright, options: { fresh?
       // No cache yet.
     }
   }
-  const directory = mkdtempSync(join(tmpdir(), "ra-arguments-"));
+  const directory = mkdtempSync(join(tmpdir(), "vlint-arguments-"));
   try {
     const script = join(directory, "write-arguments");
     const output = join(directory, "arguments");
-    writeFileSync(script, '#!/bin/sh\nfor argument in "$@"; do printf \'%s\\n\' "$argument"; done > "$RA_ARGUMENTS"\n');
+    writeFileSync(script, '#!/bin/sh\nfor argument in "$@"; do printf \'%s\\n\' "$argument"; done > "$VLINT_ARGUMENTS"\n');
     chmodSync(script, 0o700);
     try {
       const browser = await playwright.chromium.launch({
@@ -258,7 +258,7 @@ export async function defaultArguments(playwright: Playwright, options: { fresh?
         headless: true,
         ...OWN_SIGNALS,
         timeout: 10_000,
-        env: { ...(process.env as Record<string, string>), RA_ARGUMENTS: output },
+        env: { ...(process.env as Record<string, string>), VLINT_ARGUMENTS: output },
       });
       await browser.close();
     } catch {
@@ -300,7 +300,7 @@ async function commandLine(browser: Browser): Promise<string[]> {
 
 /** Starts the project's provisioned Chromium, headless, and proves it follows the launch policy. */
 export async function openBrowser(options: OpenBrowserOptions = {}): Promise<OwnedBrowser> {
-  if (process.platform === "win32") throw new BrowserPolicyError("ra starts browsers on macOS and Linux only.");
+  if (process.platform === "win32") throw new BrowserPolicyError("vlint starts browsers on macOS and Linux only.");
   const playwright = loadPlaywright(options.from);
   const executable = resolveExecutable(playwright.chromium.executablePath(), playwright.version);
   let problems: string[] = [];

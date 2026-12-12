@@ -20,7 +20,7 @@ export class AppError extends Error {
 export interface RunningApp {
   /** Where the app answers, without a trailing slash. */
   origin: string;
-  /** Whether ra started it, and so stops it. */
+  /** Whether vlint started it, and so stops it. */
   owned: boolean;
   stop(): Promise<void>;
 }
@@ -130,19 +130,19 @@ export async function serveStatic(directory: string): Promise<RunningApp> {
 const GRACE_MS = 8000;
 
 /**
- * Runs in a Node process of its own between ra and the app's command. It
+ * Runs in a Node process of its own between vlint and the app's command. It
  * starts the command in a new process group and ends that whole group, with
  * SIGTERM and then SIGKILL, when its standard input closes. That happens when
- * ra stops the app, and also when ra dies however it dies, because the system
+ * vlint stops the app, and also when vlint dies however it dies, because the system
  * closes the pipe. When the command exits by itself, the rest of its group is
  * ended too, so nothing it left in the background outlives it.
  */
 const KEEPER = `
 const { spawn } = require("node:child_process");
 const env = { ...process.env };
-if (env.RA_APP_NODE_OPTIONS === undefined) delete env.NODE_OPTIONS;
-else env.NODE_OPTIONS = env.RA_APP_NODE_OPTIONS;
-delete env.RA_APP_NODE_OPTIONS;
+if (env.VLINT_APP_NODE_OPTIONS === undefined) delete env.NODE_OPTIONS;
+else env.NODE_OPTIONS = env.VLINT_APP_NODE_OPTIONS;
+delete env.VLINT_APP_NODE_OPTIONS;
 const child = spawn(process.argv[1], { shell: true, detached: true, env, stdio: ["ignore", "inherit", "inherit"] });
 let code = null;
 let ending = false;
@@ -207,7 +207,7 @@ export async function startApp(spec: AppSpec | undefined, options: StartOptions)
     return { origin, owned: false, stop: async () => undefined };
   }
   if (spec === undefined) {
-    throw new AppError('ra does not know how to run the app. Add app to ra.config.ts, such as app: { command: "bun run dev --port {port}" }, or pass --url.');
+    throw new AppError('vlint does not know how to run the app. Add app to vlint.config.ts, such as app: { command: "bun run dev --port {port}" }, or pass --url.');
   }
   if ("static" in spec) return serveStatic(resolve(options.root, spec.static));
   if (!("command" in spec)) throw new AppError("app needs one of command, static or url.");
@@ -223,7 +223,7 @@ export async function startApp(spec: AppSpec | undefined, options: StartOptions)
   for (const [key, value] of Object.entries(spec.env ?? {})) env[key] = fill(value);
   const command = fill(spec.command);
   // The keeper is plain Node; the app's NODE_OPTIONS are kept for the app alone.
-  const keeperEnv: Record<string, string | undefined> = { ...env, NODE_OPTIONS: undefined, RA_APP_NODE_OPTIONS: env["NODE_OPTIONS"] };
+  const keeperEnv: Record<string, string | undefined> = { ...env, NODE_OPTIONS: undefined, VLINT_APP_NODE_OPTIONS: env["NODE_OPTIONS"] };
   const child = spawn(process.execPath, ["-e", KEEPER, command], { cwd: options.root, env: keeperEnv, detached: true, stdio: ["pipe", "pipe", "pipe"] });
   child.stdin.on("error", () => undefined);
   let output = "";
@@ -275,7 +275,7 @@ export async function startApp(spec: AppSpec | undefined, options: StartOptions)
   for (;;) {
     if (options.signal?.aborted === true) {
       await stop();
-      throw new AppError(`ra stopped the app before it answered (${command}), because the run was closing.`);
+      throw new AppError(`vlint stopped the app before it answered (${command}), because the run was closing.`);
     }
     if (exited !== undefined) {
       await stop();

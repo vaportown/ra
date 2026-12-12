@@ -1,17 +1,18 @@
 {
-  "name": "@hraness/ra",
-  "version": "0.7.0",
-  "description": "ra is an open-source visual linter for web UI: it measures rendered layout and painted contrast in Chromium without baseline screenshots. For native apps, ra walk runs your project’s UI tests and keeps their screenshots and logs.",
+  "name": "@vaportown/vlint",
+  "version": "0.8.0",
+  "description": "vlint is an open-source visual linter for web UI: it measures rendered layout and painted contrast in Chromium without baseline screenshots. For native apps, vlint walk runs your project’s UI tests and keeps their screenshots and logs.",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vaportown/ra.git"
+    "url": "git+https://github.com/vaportown/vlint.git"
   },
-  "homepage": "https://vapor.town/ra/",
-  "bugs": "https://github.com/vaportown/ra/issues",
+  "homepage": "https://vapor.town/vlint/",
+  "bugs": "https://github.com/vaportown/vlint/issues",
   "keywords": ["visual-linter", "visual-lint", "ui-linter", "css-linter", "layout-linter", "visual-qa", "visual-testing", "ui-testing", "responsive-testing", "layout-testing", "accessibility-testing", "wcag-contrast", "color-contrast", "coding-agents", "claude-code", "cursor", "agent-skills", "playwright", "chromium", "network-mocking", "user-journeys", "cli"],
   "bin": {
+    "vlint": "./dist/cli.js",
     "ra": "./dist/cli.js"
   },
   "exports": {

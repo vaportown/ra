@@ -1,4 +1,5 @@
 node_modules/
 dist/
-.ra/
+.vlint/
 *.tgz
+.ra/

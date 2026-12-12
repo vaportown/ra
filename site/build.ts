@@ -70,8 +70,8 @@ function untagged(html: string): string {
 const plain = (html: string) => decode(untagged(html)).replace(/\s+/g, " ").trim();
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const firstSentence = (text: string) => /^(.+?[.!?])(?:\s|$)/.exec(text)?.[1] ?? text;
-/** A description taken from after a colon, as a sentence of its own. ra keeps its small letter. */
-const capital = (text: string) => (/^ra\b/.test(text) ? text : text.charAt(0).toUpperCase() + text.slice(1));
+/** A description taken from after a colon, as a sentence of its own. vlint keeps its small letter. */
+const capital = (text: string) => (/^vlint\b/.test(text) ? text : text.charAt(0).toUpperCase() + text.slice(1));
 
 const voids = new Set(["area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"]);
 
@@ -171,7 +171,7 @@ const summary = plain(definition);
 // same file (`bun run figures`), and the README's alt text stays the figure's description.
 const figureSource = "site/figures/flow.html";
 const flowImage = /<img\b[^>]*\ssrc="([^"]+)"/.exec(flow)?.[1];
-if (flowImage !== ".github/media/ra-flow.png") fail(`the README's first picture is ${flowImage}, but ${figureSource} draws .github/media/ra-flow.png`);
+if (flowImage !== ".github/media/vlint-flow.png") fail(`the README's first picture is ${flowImage}, but ${figureSource} draws .github/media/vlint-flow.png`);
 const flowAlt = decode(/\salt="([^"]*)"/.exec(flow)?.[1] ?? fail("the README's first picture needs its alt text"));
 const flowMarkup =
   /<!-- figure -->\n([\s\S]*?)\n<!-- \/figure -->/.exec(readFileSync(join(repo, figureSource), "utf8"))?.[1] ??
@@ -379,18 +379,18 @@ function tables(html: string): string {
     const heads = [...(/<thead>([\s\S]*?)<\/thead>/.exec(inner)?.[1] ?? "").matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((match) =>
       plain(match[1]!),
     );
-    const ra = heads.indexOf("ra");
+    const vlint = heads.indexOf("vlint");
     const stack = heads.length >= 3;
     let column = 0;
     const marked = inner
-      .replace(/<th\b([^>]*)>/g, (whole, rest: string) => (column++ === ra ? `<th${rest} class="ra">` : whole))
+      .replace(/<th\b([^>]*)>/g, (whole, rest: string) => (column++ === vlint ? `<th${rest} class="vlint">` : whole))
       .replace(/<tr>([\s\S]*?)<\/tr>/g, (row: string, cells: string) => {
         if (!cells.includes("<td")) return row;
         let n = 0;
         return `<tr>${cells.replace(/<td\b([^>]*)>/g, (_cell, rest: string) => {
           const i = n++;
           const label = stack && i > 0 && heads[i] ? ` data-label="${escape(heads[i]!)}"` : "";
-          return `<td${rest}${i === ra ? ' class="ra"' : ""}${label}>`;
+          return `<td${rest}${i === vlint ? ' class="vlint"' : ""}${label}>`;
         })}</tr>`;
       });
     return `<div class="table"><table${stack ? ' class="stack"' : ""}>${marked}</table></div>`;
@@ -497,7 +497,7 @@ const stamp = createHash("sha256").update(read("site/style.css")).update(script)
 
 function header(root: string, docs: boolean): string {
   return `<header class="top"><div class="bar">
-<a class="mark" href="${root || "./"}">ra</a>
+<a class="mark" href="${root || "./"}">vlint</a>
 <nav class="links" aria-label="Site">
 <a class="key-label" href="${root}docs/"${docs ? ' aria-current="true"' : ""}>Docs</a>
 <a class="key-label" href="${github}">GitHub</a>
@@ -567,14 +567,14 @@ function document(options: {
 <meta name="description" content="${escape(options.description)}">
 ${indexing}
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ra">
+<meta property="og:site_name" content="vlint">
 <meta property="og:title" content="${escape(options.title)}">
 <meta property="og:description" content="${escape(options.description)}">
 <meta property="og:url" content="${canonicalUrl(options.path)}">
 <meta property="og:image" content="${site}media/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="A phone screenshot beside ra visual linter findings for a clipped label, a covered button and low contrast.">
+<meta property="og:image:alt" content="A phone screenshot beside vlint visual linter findings for a clipped label, a covered button and low contrast.">
 ${options.path === "index.html" ? `<meta property="og:video" content="${site}media/preview.mp4">
 <meta property="og:video:secure_url" content="${site}media/preview.mp4">
 <meta property="og:video:type" content="video/mp4">
@@ -623,7 +623,7 @@ write(
   "index.html",
   document({
     path: "index.html",
-    title: `ra · ${tagline}`,
+    title: `vlint · ${tagline}`,
     description: summary,
     root: "",
     docs: false,
@@ -631,8 +631,8 @@ write(
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      name: "ra",
-      alternateName: "@hraness/ra",
+      name: "vlint",
+      alternateName: "@vaportown/vlint",
       applicationCategory: "DeveloperApplication",
       applicationSubCategory: "Visual Linter",
       operatingSystem: "macOS, Linux",
@@ -642,7 +642,7 @@ write(
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       url: site,
       codeRepository: github,
-      downloadUrl: `${github}/releases/download/${version}/hraness-ra-${pkg.version}.tgz`,
+      downloadUrl: `${github}/releases/download/${version}/vaportown-vlint-${pkg.version}.tgz`,
       description: summary,
       keywords: pkg.keywords.join(", "),
     },
@@ -714,13 +714,13 @@ for (const [n, page] of pages.entries()) {
       name: page.title,
       description: page.description,
       url: canonicalUrl(path),
-      isPartOf: { "@type": "WebSite", name: "ra", url: site },
-      about: { "@type": "SoftwareApplication", name: "ra", url: site },
+      isPartOf: { "@type": "WebSite", name: "vlint", url: site },
+      about: { "@type": "SoftwareApplication", name: "vlint", url: site },
     },
     {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "ra", item: site },
+        { "@type": "ListItem", position: 1, name: "vlint", item: site },
         ...(page.slug
           ? [
               { "@type": "ListItem", position: 2, name: "Docs", item: `${site}docs/` },
@@ -744,7 +744,7 @@ for (const [n, page] of pages.entries()) {
     path,
     document({
       path,
-      title: `${page.searchTitle ?? page.title} · ra`,
+      title: `${page.searchTitle ?? page.title} · vlint`,
       description: page.description,
       root,
       docs: true,
@@ -758,7 +758,7 @@ for (const [n, page] of pages.entries()) {
 <div class="page-actions">
 <button class="key-label" type="button" data-copy-page="${markdown}" hidden>Copy page</button>
 <a class="key-label" href="${markdown}">View Markdown</a>
-<details class="agents"><summary class="key-label">For agents</summary><p>This page is also <a href="${markdown}">Markdown</a>. <a href="${root}llms.txt">llms.txt</a> lists every page, and <a href="${root}llms-full.txt">llms-full.txt</a> holds them all in one file. <a href="${root}docs/skill/">The skill</a> teaches a coding agent to run ra as a visual linter.</p></details>
+<details class="agents"><summary class="key-label">For agents</summary><p>This page is also <a href="${markdown}">Markdown</a>. <a href="${root}llms.txt">llms.txt</a> lists every page, and <a href="${root}llms-full.txt">llms-full.txt</a> holds them all in one file. <a href="${root}docs/skill/">The skill</a> teaches a coding agent to run vlint as a visual linter.</p></details>
 </div>
 <div class="prose">
 ${draw(page.body, page.source, context)}
@@ -785,11 +785,11 @@ write("sitemap.xml", [
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n`);
 
 const llms = [
-  "# ra",
+  "# vlint",
   "",
   `> ${summary}`,
   "",
-  `${tagline}. Run \`ra look\` or \`ra check\` to lint rendered layout, alignment, hit targets and painted WCAG contrast in headless Chromium with closed-world network mocks, \`ra snap\` and \`ra diff\` to inspect structural layout changes, and \`ra map\` / \`ra walk\` to replay web or native user journeys.`,
+  `${tagline}. Run \`vlint look\` or \`vlint check\` to lint rendered layout, alignment, hit targets and painted WCAG contrast in headless Chromium with closed-world network mocks, \`vlint snap\` and \`vlint diff\` to inspect structural layout changes, and \`vlint map\` / \`vlint walk\` to replay web or native user journeys.`,
   "",
   `Use the [visual linter quickstart](${site}docs/start.md) for a first browser check or the [user journey guide](${site}docs/user-journeys.md) for a web or native replay. Each page below is Markdown. [llms-full.txt](${site}llms-full.txt) holds the full documentation.`,
   ...tree.flatMap((group) => [
@@ -805,7 +805,7 @@ const llms = [
 write("llms.txt", llms);
 write(
   "llms-full.txt",
-  [`# ra\n\n> ${summary}\n\n${tagline}`, ...pages.map((page) => `# ${page.title}\n\n${absolute(page.markdown, page.source)}`)].join("\n\n") + "\n",
+  [`# vlint\n\n> ${summary}\n\n${tagline}`, ...pages.map((page) => `# ${page.title}\n\n${absolute(page.markdown, page.source)}`)].join("\n\n") + "\n",
 );
 
 // ---- A page for addresses that hold nothing, served from any depth
@@ -814,7 +814,7 @@ write(
   "404.html",
   document({
     path: "404.html",
-    title: "Not found · ra",
+    title: "Not found · vlint",
     description: summary,
     root: base,
     docs: false,

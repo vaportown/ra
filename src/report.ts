@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * What ra prints. Everything here is written to be read by an agent in a
+ * What vlint prints. Everything here is written to be read by an agent in a
  * terminal: plain text, findings first, no decoration that costs tokens.
  */
 import { homedir } from "node:os";
@@ -213,7 +213,7 @@ export function checkText(states: readonly State[], observations: readonly Obser
   const byState = new Map<string, Observation[]>();
   for (const observation of observations) byState.set(observation.state, [...(byState.get(observation.state) ?? []), observation]);
   out.push(
-    `ra check — ${plural(byState.size, "state")}, ${plural(observations.length, "look")} in ${seconds(options.ms)} — ${options.origin}${options.live ? " (a deployment)" : ""}`,
+    `vlint check — ${plural(byState.size, "state")}, ${plural(observations.length, "look")} in ${seconds(options.ms)} — ${options.origin}${options.live ? " (a deployment)" : ""}`,
     "",
   );
 
@@ -266,7 +266,7 @@ export function checkText(states: readonly State[], observations: readonly Obser
   if (findings === 0) {
     out.push(`All ${plural(byState.size, "state")} look right${counted}.`);
   } else {
-    out.push(`${plural(findings, "finding")} in ${failed} of ${plural(byState.size, "state")}${counted}. Look closer: ra look ${firstFailure!.state} --at ${firstFailure!.view}`);
+    out.push(`${plural(findings, "finding")} in ${failed} of ${plural(byState.size, "state")}${counted}. Look closer: vlint look ${firstFailure!.state} --at ${firstFailure!.view}`);
   }
   for (const rule of options.unused) {
     out.push(`note: the accept entry for ${rule.finding}${rule.match === undefined ? "" : ` matching ${String(rule.match)}`} matched nothing; it can go.`);
@@ -280,7 +280,7 @@ export function checkText(states: readonly State[], observations: readonly Obser
 export function statesText(project: Project): string {
   if (project.states.length === 0) {
     return project.file === null
-      ? 'No ra.config.ts here. ra can still look at any address: ra look http://127.0.0.1:3000/ --at phone\nTo name states, add ra.config.ts:\n\n  import { defineConfig } from "@hraness/ra";\n  export default defineConfig({ app: { command: "bun run dev --port {port}" }, states: { home: "/" } });'
+      ? 'No vlint.config.ts here. vlint can still look at any address: vlint look http://127.0.0.1:3000/ --at phone\nTo name states, add vlint.config.ts:\n\n  import { defineConfig } from "@vaportown/vlint";\n  export default defineConfig({ app: { command: "bun run dev --port {port}" }, states: { home: "/" } });'
       : `${near(project.file)} has no states yet. Add some: states: { home: "/" }`;
   }
   const out: string[] = [];
@@ -308,7 +308,7 @@ export function diffText(changes: readonly Change[], pictures: ReadonlyMap<Chang
   const changed = changes.filter((change) => change.changed);
   const same = changes.filter((change) => !change.changed);
   const when = taken === null ? "" : ` since the snapshot of ${taken.replace("T", " ").replace(/\.\d+Z$/u, " UTC")}`;
-  out.push(`ra diff — ${changed.length} of ${plural(changes.length, "look")} changed${when}`, "");
+  out.push(`vlint diff — ${changed.length} of ${plural(changes.length, "look")} changed${when}`, "");
   for (const change of changed) {
     out.push(`${change.state} at ${change.view}`);
     for (const line of change.lines) out.push(`  ${line}`);
@@ -321,6 +321,6 @@ export function diffText(changes: readonly Change[], pictures: ReadonlyMap<Chang
     for (const change of same) byState.set(change.state, [...(byState.get(change.state) ?? []), change.view]);
     out.push(`unchanged: ${[...byState.entries()].map(([state, views]) => `${state} (${views.join(", ")})`).join(", ")}`);
   }
-  if (missing.length > 0) out.push(`no snapshot yet for: ${missing.join(", ")}. Take one with ra snap.`);
+  if (missing.length > 0) out.push(`no snapshot yet for: ${missing.join(", ")}. Take one with vlint snap.`);
   return out.join("\n").trimEnd();
 }

@@ -24,8 +24,8 @@ export interface InspectOptions {
   scroll: boolean;
   /**
    * Whether the page's scripts run. Defaults to true. With scripts off, the
-   * page calls back nothing, not even ra's own timers and animation frames,
-   * so ra must never wait on it.
+   * page calls back nothing, not even vlint's own timers and animation frames,
+   * so vlint must never wait on it.
    */
   scripts?: boolean;
 }
@@ -532,7 +532,7 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
       if (at > 40) testStickyGap();
       if (at >= end || top >= reach) break;
     }
-    if (at < end) notes.push(`The page is ${px(scroller.scrollHeight)} tall; ra scrolled through its first 40 screens, so no control below them was tested for being covered.`);
+    if (at < end) notes.push(`The page is ${px(scroller.scrollHeight)} tall; vlint scrolled through its first 40 screens, so no control below them was tested for being covered.`);
     scrollTo(0);
     await frame();
     await frame();
@@ -2040,7 +2040,7 @@ export async function inspectPage(options: InspectOptions): Promise<Inspection> 
       if (doc.contentType === "text/plain" && /^<(?:!doctype\s+html|html|head|body)[\s>]/iu.test(start)) {
         report("document", "The page is HTML served as text/plain, so the browser shows its markup as text. Serve it as text/html.", null);
       } else {
-        notes.push(`The page is ${doc.contentType}, not HTML, so ra did not look for a title or a viewport.`);
+        notes.push(`The page is ${doc.contentType}, not HTML, so vlint did not look for a title or a viewport.`);
       }
     } else {
       if (squash(doc.title) === "") report("document", "The page has no title.", null);

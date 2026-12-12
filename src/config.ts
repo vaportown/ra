@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * What a project tells ra: how to run the app, which states exist, what the
+ * What a project tells vlint: how to run the app, which states exist, what the
  * outside world answers, and which views to look through.
  */
 import { existsSync } from "node:fs";
@@ -116,7 +116,7 @@ export interface StateSpec {
   views?: string[];
   accept?: Accept[];
   /**
-   * Whether ra scrolls through the page, testing each control as it passes the middle of the screen. A state
+   * Whether vlint scrolls through the page, testing each control as it passes the middle of the screen. A state
    * without `steps` is scrolled unless this is false; a state with `steps` is looked at where they leave it
    * unless this is true.
    */
@@ -455,7 +455,9 @@ export function readConfig(config: Config, root: string, file: string | null = n
   };
 }
 
-const FILES = ["ra.config.ts", "ra.config.mts", "ra.config.mjs", "ra.config.js"];
+const FILES = ["vlint", "ra"].flatMap((name) =>
+  ["ts", "mts", "mjs", "js"].map((extension) => `${name}.config.${extension}`),
+);
 
 /** Finds the nearest config file, looking in `from` and then in each directory above it. */
 export function findConfig(from: string): string | null {

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 XTE Industries LLC
 // SPDX-License-Identifier: MIT
 
-// ra looks at its own site. Build it with `bun run site`, then run `node ../src/cli.ts check` in this folder.
+// vlint looks at its own site. Build it with `bun run site`, then run `node ../src/cli.ts check` in this folder.
 import { defineConfig } from "../src/index.ts";
 import { groups } from "./pages.ts";
 
@@ -22,14 +22,14 @@ export default defineConfig({
         const main = page.getByRole("main");
         const recipe = main.getByRole("link", { name: "Map and replay a user journey", exact: true });
         await recipe.scrollIntoViewIfNeeded();
-        await main.getByText("ra map", { exact: true }).first().waitFor();
-        if (process.env.RA_WALK_DIR) await page.screenshot({ path: `${process.env.RA_WALK_DIR}/01-agent-guide.png` });
+        await main.getByText("vlint map", { exact: true }).first().waitFor();
+        if (process.env.VLINT_WALK_DIR) await page.screenshot({ path: `${process.env.VLINT_WALK_DIR}/01-agent-guide.png` });
         await recipe.click();
         await page.waitForURL(url => url.pathname.endsWith("/docs/recipes/") && url.hash === "#map-and-replay-a-user-journey");
         const heading = main.getByRole("heading", { name: "Map and replay a user journey", exact: true });
         await heading.scrollIntoViewIfNeeded();
         await main.getByText('"reschedule-meeting"', { exact: false }).first().waitFor();
-        if (process.env.RA_WALK_DIR) await page.screenshot({ path: `${process.env.RA_WALK_DIR}/02-recipe.png` });
+        if (process.env.VLINT_WALK_DIR) await page.screenshot({ path: `${process.env.VLINT_WALK_DIR}/02-recipe.png` });
       },
     },
   },
